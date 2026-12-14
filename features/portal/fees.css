@@ -1,0 +1,287 @@
+main.feesPage {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  max-width: 1080px;
+}
+.feesHeading,
+.yearCaption,
+.yearControls,
+.termTitle,
+.termLines div,
+.yearBalance dl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.feesHeading [data-slot="select-trigger"] {
+  background: #ffffffbf;
+  border: 1px solid #fff;
+  border-radius: 24px;
+  padding: 0 14px;
+  gap: 8px;
+  height: 36px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.yearCaption {
+  margin-bottom: 9px;
+  font-size: 13px;
+  color: var(--muted-foreground);
+}
+.yearCaption h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.2px;
+}
+.yearControls {
+  gap: 8px;
+}
+.yearScroll {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+.yearScroll [data-slot="toggle-group"] {
+  width: 100%;
+  padding: 2px 0;
+}
+.yearScroll button,
+.yearControls [data-slot="button"] {
+  background: white;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  height: 40px;
+  cursor: pointer;
+  color: var(--ink);
+}
+.yearControls [data-slot="button"] {
+  width: 40px;
+}
+.yearScroll button {
+  flex: 1 0 auto;
+  scroll-snap-align: center;
+  font-weight: 650;
+  font-size: 14px;
+  padding: 0 7px;
+}
+.yearScroll button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: -4px;
+}
+.yearScroll button:hover,
+.yearControls [data-slot="button"]:hover {
+  background: var(--secondary);
+}
+.yearScroll button[data-state="on"] {
+  background: var(--brand);
+  color: white;
+  border-color: var(--brand);
+  outline-color: white;
+}
+.yearBalance[data-slot="card"] {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  padding: 18px var(--pad);
+  gap: 16px;
+}
+.yearBalance [data-slot="card-content"] {
+  flex: 1;
+}
+.yearBalance dl > div {
+  flex: 1;
+}
+.yearBalance dl > div + div {
+  padding-left: 12%;
+  border-left: 1px solid var(--line);
+}
+.yearBalance dt,
+.termTotals dt {
+  font-size: 13px;
+  color: var(--muted-foreground);
+  font-weight: 550;
+}
+.yearBalance dd {
+  font-size: 24px;
+  letter-spacing: -0.7px;
+  font-weight: 750;
+}
+.feesPage .credited {
+  color: #087858;
+}
+.feesPage .outstanding {
+  color: #c62b40;
+}
+.termGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.semesterCard {
+  padding: var(--pad);
+}
+.termTitle [data-slot="card-title"] {
+  font-size: 20px;
+}
+.termTotals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  text-align: center;
+  margin: 18px 0 14px;
+}
+.termTotals div {
+  background: #f5f6fa;
+  border-radius: 10px;
+  padding: 10px 0;
+}
+.termTotals dd {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+  font-weight: 750;
+  margin-top: 3px;
+}
+.termLines {
+  display: grid;
+  gap: 7px;
+  padding: 14px 0 18px;
+  border-top: 1px solid var(--line);
+}
+.termLines dt {
+  color: #51576b;
+}
+.termLines dd {
+  font-weight: 600;
+}
+.semesterCard [data-slot="card-footer"] {
+  border: none;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.semesterCard [data-slot="button"] {
+  flex: 1 0 auto;
+  padding: 10px 12px;
+  min-height: 42px;
+  font-size: 14px;
+}
+.semesterCard .bordered,
+.feeEmpty .bordered {
+  color: var(--brand);
+}
+.feeEmpty {
+  padding: 42px 20px;
+}
+.feeEmpty svg {
+  color: var(--brand);
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 940px) {
+  .termTotals dd {
+    font-size: 15px;
+  }
+  .semesterCard [data-slot="button"] {
+    font-size: 13px;
+  }
+}
+@media (max-width: 790px) {
+  main.feesPage {
+    max-width: 600px;
+    gap: 12px;
+  }
+  .termGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .yearCaption {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .yearCaption h2 {
+    font-size: 13px;
+  }
+  .yearScroll button {
+    font-size: 13px;
+    padding: 0 2px;
+    flex-basis: calc((100% - 16px) / 3);
+    height: 36px;
+  }
+  .yearControls [data-slot="button"] {
+    width: 35px;
+    height: 35px;
+  }
+  .yearControls {
+    gap: 5px;
+  }
+  .yearBalance[data-slot="card"] {
+    padding: 12px var(--pad);
+    gap: 6px;
+  }
+  .yearBalance dl > div + div {
+    padding-left: 7%;
+  }
+  .yearBalance dt,
+  .termTotals dt {
+    font-size: 12px;
+  }
+  .yearBalance dd {
+    font-size: 20px;
+  }
+  .yearBalance .primary {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .termTitle [data-slot="card-title"] {
+    font-size: 18px;
+  }
+  .semesterCard [data-slot="card-description"] {
+    font-size: 12px;
+  }
+  .termTotals {
+    margin: 12px 0;
+    gap: 6px;
+  }
+  .termTotals div {
+    padding: 8px 0;
+  }
+  .termTotals dd {
+    font-size: clamp(13px, 3.8vw, 16px);
+  }
+  .termLines {
+    padding: 10px 0 14px;
+    gap: 4px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  .yearScroll button {
+    flex-basis: calc((100% - 8px) / 2);
+    scroll-snap-align: start;
+  }
+  .semesterCard {
+    padding: 12px;
+  }
+  .semesterCard [data-slot="button"] {
+    padding: 9px 6px;
+    font-size: 12px;
+  }
+  .termTotals dd {
+    font-size: 12px;
+  }
+  .yearBalance dd {
+    font-size: 17px;
+  }
+  .yearBalance .primary {
+    padding: 10px;
+  }
+  .yearBalance[data-slot="card"] {
+    padding: 12px;
+  }
+}
