@@ -18,10 +18,6 @@ main.studentScreen:not(.login) {
   letter-spacing: -0.7px;
   outline: none;
 }
-.screenHeading img {
-  width: 48px;
-  margin-left: auto;
-}
 .screenHeading [data-slot="button"] {
   height: 40px;
   width: 40px;
@@ -51,7 +47,7 @@ main.studentScreen:not(.login) {
 }
 .reviewLine,
 .screenLines > div,
-.reviewCard [data-slot="card-footer"] {
+.reviewBody [data-slot="card-footer"] {
   justify-content: space-between;
 }
 .reviewLine span,
@@ -63,14 +59,15 @@ main.studentScreen:not(.login) {
 .reviewCard [data-slot="card-content"] > [data-slot="select-trigger"] {
   margin-top: 10px;
 }
-.reviewBody [data-slot="select-trigger"] {
+.reviewBody .portalSelect {
   width: 100%;
-  height: 44px;
-  cursor: pointer;
-  border-color: var(--line);
-  background: #f7f8fd;
-  border-radius: 10px;
-  padding-inline: 12px;
+  height: auto;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+.reviewBody .portalSelect svg:last-child {
+  margin-left: auto;
 }
 .screenLines {
   display: grid;
@@ -88,20 +85,18 @@ main.studentScreen:not(.login) {
   color: var(--ink);
 }
 .screenLines .credit,
-.caughtUp,
-.confirmation svg {
+.caughtUp {
   color: #087858;
 }
-.reviewCard [data-slot="card-footer"] {
+.reviewBody [data-slot="card-footer"] {
   padding-top: 14px;
   border-color: var(--line);
   font-weight: 650;
 }
-.reviewCard [data-slot="card-footer"] small {
+.reviewBody [data-slot="card-footer"] small {
   display: inline;
 }
-.reviewCard strong,
-.confirmation strong {
+.reviewBody strong {
   font-size: 26px;
   color: var(--brand);
   letter-spacing: -0.9px;
@@ -136,9 +131,6 @@ main.studentScreen:not(.login):has(> .reviewBody) {
 .reviewBody .screenLines {
   border-top: 1px solid var(--line);
   padding-top: 14px;
-}
-.paymentMethod [data-slot="select-value"] svg {
-  color: var(--brand);
 }
 .confirmArea {
   text-align: center;
@@ -192,16 +184,10 @@ main.studentScreen:not(.login):has(> .reviewBody) {
 .studentScreen .signOut {
   color: #b62b38;
 }
-.confirmation {
-  text-align: center;
-}
-.confirmation [data-slot="card-header"] > svg {
-  margin: 0 auto 10px;
-  width: 46px;
-  height: 46px;
-}
-.confirmation button svg {
-  color: inherit;
+.confirmArea .link {
+  width: 100%;
+  min-height: 40px;
+  margin-top: 4px;
 }
 @media (max-width: 600px) {
   main.studentScreen:not(.login) {
@@ -224,5 +210,134 @@ main.studentScreen:not(.login):has(> .reviewBody) {
   }
   .studentScreen .noticeList [data-slot="button"] {
     padding: 14px;
+  }
+}
+/* Keep the amount and reference easy to find in both payment states. */
+.studentScreen .paymentResult {
+  --result-accent: var(--brand);
+  --result-tint: #ececfc;
+  --result-pad: clamp(16px, 5vw, 24px);
+  padding: 0;
+  gap: 0;
+}
+.paymentResult[data-failed="true"] {
+  --result-accent: #b62b38;
+  --result-tint: #ffebed;
+}
+.paymentResult [data-slot="card-header"] {
+  justify-items: center;
+  text-align: center;
+  padding: 26px var(--result-pad) 22px;
+  background: #ffffff80;
+  gap: 9px;
+}
+.paymentResult [data-slot="card-title"] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--result-tint);
+  border-radius: 24px;
+  padding: 6px 12px;
+  color: var(--result-accent);
+  font: 650 15px/1.4 "Inter Variable", sans-serif;
+  letter-spacing: -0.25px;
+}
+.paymentResult [data-slot="card-title"] svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.2;
+}
+.resultAmount {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 600;
+}
+.resultAmount strong {
+  font-size: clamp(34px, 10vw, 42px);
+  line-height: 1.15;
+  color: #223365;
+  font-weight: 750;
+  letter-spacing: -1.5px;
+}
+.paymentResult [data-slot="card-description"] {
+  font-size: 13px;
+  text-wrap: balance;
+}
+.paymentResult [data-slot="card-content"] {
+  padding: 0 var(--result-pad);
+}
+.paymentResult .studentIdentity {
+  padding-block: 18px;
+}
+.paymentResult .avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+.paymentResult .screenLines {
+  margin: 0;
+  padding-block: 18px;
+  gap: 14px;
+}
+.paymentResult dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.paymentResult dt svg {
+  width: 16px;
+  height: 16px;
+}
+.paymentResult dd {
+  font-size: 13px;
+  font-weight: 650;
+  text-align: right;
+}
+.reviewBody .paymentResult [data-slot="card-footer"] {
+  padding: 14px var(--result-pad);
+  border-top: 1px dashed #c6ccda;
+  background: #f4f6fc99;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  gap: 8px;
+}
+.paymentResult code {
+  display: block;
+  margin-top: 3px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+.paymentResult [role="status"]:is(span) {
+  margin-left: auto;
+  text-align: right;
+}
+.paymentResult [data-slot="button"] {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+  color: var(--brand);
+}
+@media (max-height: 660px) {
+  .paymentResult [data-slot="card-header"] {
+    padding-block: 12px;
+    gap: 4px;
+  }
+  .paymentResult .studentIdentity,
+  .paymentResult .screenLines,
+  .reviewBody .paymentResult [data-slot="card-footer"] {
+    padding-block: 10px;
+  }
+  .paymentResult .screenLines {
+    gap: 8px;
   }
 }

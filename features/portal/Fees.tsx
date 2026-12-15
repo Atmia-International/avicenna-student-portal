@@ -1,11 +1,9 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 import {
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Download,
   FileText,
-  ListFilter,
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,14 +23,6 @@ import {
   EmptyDescription,
   EmptyMedia,
 } from "@/components/ui/empty";
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-} from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   courseYears,
@@ -42,7 +32,6 @@ import {
   period,
   money,
   total,
-  type Payment,
   type Semester,
 } from "./finance";
 import { download } from "./download";
@@ -52,7 +41,8 @@ import "./fees.css";
 type YearProps = { year: number; changeYear: (year: number) => void };
 type FeesProps = YearProps & {
   rows: Semester[];
-  ledger: Payment[];
+  filter: string;
+  setFilter: (value: string) => void;
   start: (semester: Semester) => void;
   payYear: () => void;
 };
@@ -133,10 +123,8 @@ const usd = new Intl.NumberFormat("en-US", {
 function SemesterCard({
   s,
   start,
-  ledger,
-}: { s: Semester } & Pick<FeesProps, "start" | "ledger">) {
+}: { s: Semester } & Pick<FeesProps, "start">) {
   const paid = s.remaining === 0;
-  const receipts = paid ? ledger.filter((p) => p.amounts[s.number]) : [];
   return (
     <Card className="panel semesterCard">
       <CardHeader>
@@ -184,35 +172,21 @@ function SemesterCard({
           </div>
         </dl>
       </CardContent>
-      <CardFooter>
-        {paid ? (
-          receipts.map((p) => (
-            <Button
-              key={p.id}
-              variant="outline"
-              className="bordered"
-              onClick={() => download(p)}
-            >
-              <Download data-icon="inline-start" />
-              Receipt · {date(p.date)}
-            </Button>
-          ))
-        ) : (
-          <>
-            <Button
-              variant="outline"
-              className="bordered"
-              onClick={() => download([s])}
-            >
-              <FileText data-icon="inline-start" />
-              Demand note
-            </Button>
-            <Button className="primary" onClick={() => start(s)}>
-              Pay {money(s.remaining)}
-            </Button>
-          </>
-        )}
-      </CardFooter>
+      {!paid && (
+        <CardFooter>
+          <Button
+            variant="outline"
+            className="bordered"
+            onClick={() => download([s])}
+          >
+            <FileText data-icon="inline-start" />
+            Demand note
+          </Button>
+          <Button className="primary" onClick={() => start(s)}>
+            Pay {money(s.remaining)}
+          </Button>
+        </CardFooter>
+      )}
     </Card>
   );
 }
@@ -223,9 +197,9 @@ export default function Fees({
   rows,
   start,
   payYear,
-  ledger,
+  filter,
+  setFilter,
 }: FeesProps) {
-  const [filter, setFilter] = useState("All semesters");
   const balance = total(rows, "remaining");
   const visible = rows.filter(
     (s) =>
@@ -235,26 +209,6 @@ export default function Fees({
   const first = firstSemester(year);
   return (
     <>
-      <div className="feesHeading">
-        <h1>Fees</h1>
-        {!!rows.length && (
-          <Select value={filter} onValueChange={setFilter}>
-            <SelectTrigger aria-label="Semester status">
-              <ListFilter />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {["All semesters", "To pay", "Paid"].map((name) => (
-                  <SelectItem key={name} value={name}>
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-        )}
-      </div>
       <YearPicker
         year={year}
         changeYear={(value) => {
@@ -312,12 +266,7 @@ export default function Fees({
           {visible.length ? (
             <div className="termGrid">
               {visible.map((s) => (
-                <SemesterCard
-                  key={s.number}
-                  s={s}
-                  ledger={ledger}
-                  start={start}
-                />
+                <SemesterCard key={s.number} s={s} start={start} />
               ))}
             </div>
           ) : (

@@ -3,6 +3,10 @@ import {
   ArrowLeft,
   CalendarDays,
   CheckCircle2,
+  CircleX,
+  Copy,
+  Check,
+  RotateCcw,
   ChevronRight,
   CreditCard,
   Download,
@@ -24,14 +28,7 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  Select,
-  SelectTrigger,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectValue,
-} from "@/components/ui/select";
+import PortalSelect from "./PortalSelect";
 import {
   student,
   years,
@@ -71,7 +68,6 @@ export function Screen({
         <h1 ref={heading} tabIndex={-1}>
           {title}
         </h1>
-        <img src="/branding/avicenna-logo.png" alt="Avicenna" />
       </div>
       {children}
     </main>
@@ -134,49 +130,32 @@ export function Review({
               <span>{period(year)}</span>
             </div>
             {options.length > 1 && (
-              <Select
+              <PortalSelect
+                label="Payment selection"
+                icon={CalendarDays}
                 disabled={pending}
                 value={String(choice)}
                 onValueChange={(v) => select(Number(v))}
-              >
-                <SelectTrigger aria-label="Payment selection">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {options.map((s) => (
-                      <SelectItem key={s.number} value={String(s.number)}>
-                        Semester {s.number} · {s.term}
-                      </SelectItem>
-                    ))}
-                    <SelectItem value="0">
-                      Full year · All outstanding fees
-                    </SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+                options={[
+                  ...options.map((s) => ({
+                    value: String(s.number),
+                    label: `Semester ${s.number} · ${s.term}`,
+                  })),
+                  { value: "0", label: "Full year · All fees due" },
+                ]}
+              />
             )}
             <Field className="paymentMethod">
               <FieldLabel htmlFor="payment-method">Payment method</FieldLabel>
-              <Select
+              <PortalSelect
+                id="payment-method"
+                label="Payment method"
+                icon={method === "online" ? CreditCard : Landmark}
                 value={method}
                 onValueChange={setMethod}
                 disabled={pending}
-              >
-                <SelectTrigger id="payment-method">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    {methods.map(({ id, name, description, Icon }) => (
-                      <SelectItem key={id} value={id}>
-                        <Icon aria-hidden="true" />
-                        {name} · {description}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+                options={methods}
+              />
             </Field>
             <dl className="screenLines">
               {selected.map((s) => (
@@ -225,14 +204,13 @@ export function Review({
 }
 
 const methods = [
-  {
-    id: "online",
-    name: "CCAvenue",
-    description: "Pay online",
-    Icon: CreditCard,
-  },
-  { id: "swift", name: "SWIFT", description: "Bank transfer", Icon: Landmark },
-] as const;
+  { value: "online", label: "CCAvenue · Pay online" },
+  { value: "swift", label: "SWIFT · Bank transfer" },
+];
+
+function ActionFooter({ children }: { children: ReactNode }) {
+  return <footer className="confirmArea">{children}</footer>;
+}
 
 function PaymentFooter({
   selected,
@@ -264,10 +242,9 @@ function PaymentFooter({
   }
 
   return (
-    <footer className="confirmArea">
+    <ActionFooter>
       {method === "online" ? (
         <>
-          <p>Demo payment only. No money will be charged.</p>
           <Button className="primary" onClick={confirm}>
             Confirm payment · {money(total(selected, "remaining"))}
             <ChevronRight data-icon="inline-end" />
@@ -292,43 +269,132 @@ function PaymentFooter({
           </Button>
         </>
       )}
-    </footer>
+    </ActionFooter>
   );
 }
 
-export function Confirmation({
-  payment,
-  history,
-}: {
-  payment: Payment;
-  history: () => void;
-}) {
+type PaymentResultProps = { payment: Payment } & (
+  | { failure?: never; history: () => void }
+  | { failure: "declined" | "storage"; retry: () => void; fees: () => void }
+);
+
+export function PaymentResult(props: PaymentResultProps) {
+  const { payment, failure } = props;
+  const [preparing, setPreparing] = useState(false);
+  const [downloadError, setDownloadError] = useState(false);
+
+  async function saveReceipt() {
+    setPreparing(true);
+    setDownloadError(false);
+    try {
+      await download(payment);
+    } catch {
+      setDownloadError(true);
+    } finally {
+      setPreparing(false);
+    }
+  }
+
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
+  useEffect(() => {
+    if (copyState === "idle") return;
+    const timer = setTimeout(() => setCopyState("idle"), 2500);
+    return () => clearTimeout(timer);
+  }, [copyState]);
+
+  async function copyReference() {
+    try {
+      await navigator.clipboard.writeText(payment.id);
+      setCopyState("copied");
+    } catch {
+      setCopyState("manual");
+    }
+  }
+
+  const StatusIcon = failure ? CircleX : CheckCircle2;
+  const reference = failure ? "Attempt ID" : "Receipt ID";
+  const message = failure === "storage"
+    ? "Couldn’t save this demo payment. Your balance is unchanged."
+    : failure
+      ? "Demo payment declined. Your balance is unchanged."
+      : "Demo payment only. No money was charged.";
+
   return (
-    <Card className="panel screenCard confirmation">
-      <CardHeader>
-        <CheckCircle2 />
-        <CardTitle>Payment successful</CardTitle>
-        <CardDescription>
-          Demo payment recorded. No money was charged.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <strong>{money(amount(payment))}</strong>
-        <p>
-          {semesters(payment)} · {date(payment.date)}
-        </p>
-        <small>
-          {payment.method} · {payment.id}
-        </small>
-      </CardContent>
-      <Button className="primary" onClick={() => download(payment)}>
-        <Download data-icon="inline-start" />
-        Download receipt
-      </Button>
-      <Button className="link" variant="link" onClick={history}>
-        View payment history
-      </Button>
-    </Card>
+    <>
+      <div className="reviewBody">
+        <Card className="panel screenCard paymentResult" data-failed={!!failure}>
+          <CardHeader>
+            <CardTitle role="heading" aria-level={2}>
+              <StatusIcon aria-hidden="true" />
+              {failure ? "Amount still due" : "Payment successful"}
+            </CardTitle>
+            <div className="resultAmount">
+              <strong>{money(amount(payment))}</strong> USD
+            </div>
+            <CardDescription role="status">{message}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <StudentIdentity />
+            <dl className="screenLines">
+              <div>
+                <dt><GraduationCap />Tuition</dt>
+                <dd>{semesters(payment)}</dd>
+              </div>
+              <div>
+                <dt><CalendarDays />{failure ? "Attempt date" : "Payment date"}</dt>
+                <dd><time dateTime={payment.date}>{date(payment.date)}</time></dd>
+              </div>
+              <div>
+                <dt><CreditCard />Method</dt>
+                <dd>{payment.method}</dd>
+              </div>
+            </dl>
+          </CardContent>
+          <CardFooter>
+            <div>
+              <span>{reference}</span>
+              <code>{payment.id}</code>
+            </div>
+            <span role="status">
+              {copyState === "copied" && "Copied"}
+              {copyState === "manual" && "Select ID to copy"}
+            </span>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={`Copy ${reference}`}
+              onClick={copyReference}
+            >
+              {copyState === "copied" ? <Check /> : <Copy />}
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+      <ActionFooter>
+        {downloadError && <p role="alert">Couldn’t download the receipt. Please try again.</p>}
+        {props.failure ? (
+          <>
+            <Button className="primary" onClick={props.retry}>
+              <RotateCcw data-icon="inline-start" />
+              Try again
+            </Button>
+            <Button className="link" variant="link" onClick={props.fees}>
+              Back to fees
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button className="primary" disabled={preparing} onClick={saveReceipt}>
+              <Download data-icon="inline-start" />
+              {preparing ? "Preparing receipt…" : "Download receipt"}
+            </Button>
+            <Button className="link" variant="link" onClick={props.history}>
+              View payment history
+            </Button>
+          </>
+        )}
+      </ActionFooter>
+    </>
   );
 }
 

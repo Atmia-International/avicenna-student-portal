@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
+  ListFilter,
   Bell,
   ChevronRight,
-  IdCard,
   House,
   BookOpen,
   CalendarDays,
@@ -15,9 +16,10 @@ import {
   ReceiptText,
   Wallet,
 } from "lucide-react";
-import Campus from "../features/portal/Campus";
+import Login, { Brand } from "@/features/portal/Login";
 import {
   student,
+  firstSemester,
   years,
   period,
   money,
@@ -40,153 +42,27 @@ import {
   Card,
   CardHeader,
   CardTitle,
-  CardDescription,
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
 import {
   Screen,
   Review,
-  Confirmation,
+  PaymentResult,
   Notifications,
   Profile,
 } from "@/features/portal/StudentScreens";
-import {
-  Field,
-  FieldGroup,
-  FieldLabel,
-  FieldError,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import {
-  InputOTP,
-  InputOTPGroup,
-  InputOTPSlot,
-} from "@/components/ui/input-otp";
 import { ItemGroup, Item, ItemContent, ItemMedia } from "@/components/ui/item";
 
 import { Progress } from "@/components/ui/progress";
 
-import {
-  Select,
-  SelectTrigger,
-  SelectValue,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-} from "@/components/ui/select";
+import PortalSelect from "@/features/portal/PortalSelect";
 import Fees from "@/features/portal/Fees";
 import SemesterStatus from "@/features/portal/SemesterStatus";
 import { cn } from "@/lib/utils";
 const pages = ["Dashboard", "Fees", "Payment history"] as const;
 const icons = [House, Wallet, History];
 type Page = (typeof pages)[number];
-function Brand() {
-  return (
-    <div className="brand">
-      <img src="/branding/avicenna-logo.png" alt="" />
-      <div>
-        Avicenna<small>Student Portal</small>
-      </div>
-    </div>
-  );
-}
-function Login({ enter }: { enter: () => void }) {
-  const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [invalid, setInvalid] = useState(false);
-  const [sent, setSent] = useState(false);
-  return (
-    <main className="login">
-      <div className="illustration">
-        <Brand />
-        <Campus />
-      </div>
-      <Card className="panel">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!sent) setSent(true);
-            else if (code === "123456") enter();
-            else setInvalid(true);
-          }}
-        >
-          <CardHeader>
-            <h1>{sent ? "Verify your email" : "Welcome back! 👋"}</h1>
-            <CardDescription>
-              {sent ? email : "Sign in to your student portal"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <FieldGroup>
-              {sent ? (
-                <Field data-invalid={invalid}>
-                  <FieldLabel htmlFor="otp">One-time password</FieldLabel>
-                  <InputOTP
-                    id="otp"
-                    maxLength={6}
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    required
-                    autoComplete="one-time-code"
-                    value={code}
-                    aria-invalid={invalid}
-                    onChange={(v) => {
-                      setCode(v);
-                      setInvalid(false);
-                    }}
-                  >
-                    <InputOTPGroup>
-                      {Array.from({ length: 6 }, (_, index) => (
-                        <InputOTPSlot key={index} index={index} />
-                      ))}
-                    </InputOTPGroup>
-                  </InputOTP>
-                  {invalid && (
-                    <FieldError>Enter the six-digit demo code.</FieldError>
-                  )}
-                  <p>
-                    Demo code <b>123456</b> · No email sent
-                  </p>
-                </Field>
-              ) : (
-                <Field>
-                  <FieldLabel htmlFor="email">University email</FieldLabel>
-                  <Input
-                    id="email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@university.edu"
-                  />
-                </Field>
-              )}
-            </FieldGroup>
-          </CardContent>
-          <CardFooter>
-            <Button variant="default" type="submit" className="primary">
-              {sent ? "Verify and sign in" : "Send OTP"}
-            </Button>
-            <Button
-              variant="link"
-              type="button"
-              className="link"
-              onClick={() => {
-                if (!sent) return enter();
-                setCode("");
-                setInvalid(false);
-                setSent(false);
-              }}
-            >
-              {sent ? "Change email" : "Preview demo account"}
-            </Button>
-          </CardFooter>
-        </form>
-      </Card>
-    </main>
-  );
-}
 function Overview({
   rows,
   pay,
@@ -204,8 +80,7 @@ function Overview({
       <Card className="balance">
         <Wallet className="watermark" aria-hidden="true" />
         <CardHeader className="inline">
-          <Wallet />
-          Outstanding balance{" "}
+          Outstanding balance
           <Badge
             variant="secondary"
             className={cn("status", next ? "orange" : "green")}
@@ -300,22 +175,54 @@ function Transactions({
   all: boolean;
   open: () => void;
 }) {
+  const [periodFilter, setPeriodFilter] = useState("all");
+  const first = periodFilter === "all" ? null : firstSemester(Number(periodFilter));
+  const visible = !all
+    ? items.slice(0, 2)
+    : first === null
+      ? items
+      : items.filter((p) => first in p.amounts || first + 1 in p.amounts);
   return (
     <section>
       <div className="heading">
-        <h2 className="inline">
-          <ReceiptText />
-          {all ? "All payments" : "Recent payments"}
-        </h2>
-        {!all && (
-          <Button variant="link" className="link" onClick={open}>
-            View all <ChevronRight data-icon="inline-end" />
-          </Button>
+        {all ? (
+          <>
+            <div aria-live="polite">
+              <h2>{money(visible.reduce((sum, p) => sum + amount(p), 0))} paid</h2>
+              <small>
+                {visible.length} {visible.length === 1 ? "payment" : "payments"} · USD
+              </small>
+            </div>
+            <PortalSelect
+              label="Academic year"
+              icon={CalendarDays}
+              value={periodFilter}
+              onValueChange={setPeriodFilter}
+              options={[
+                { value: "all", label: "All years" },
+                ...years.map((year) => ({
+                  value: String(year),
+                  label: period(year),
+                })),
+              ]}
+            />
+          </>
+        ) : (
+          <>
+            <h2 className="inline">
+              <ReceiptText />
+              Recent payments
+            </h2>
+            <Button variant="link" className="link" onClick={open}>
+              View all <ChevronRight data-icon="inline-end" />
+            </Button>
+          </>
         )}
       </div>
       <Card className="panel">
+        {!visible.length && <p className="p-5">No payments for this academic year.</p>}
         <ItemGroup>
-          {(all ? items : items.slice(0, 2)).map((p) => (
+          {visible.map((p) => (
             <Item className="transaction" key={p.id}>
               <ItemMedia className="tile">
                 <ReceiptText />
@@ -347,7 +254,13 @@ function Transactions({
 type Detail =
   | { screen: "Notifications" | "Profile" }
   | { screen: "Review and confirm"; year: number; choice: number }
-  | { screen: "Payment receipt"; id: string };
+  | { screen: "Payment receipt"; id: string }
+  | {
+      screen: "Payment failed";
+      attempt: Payment;
+      review: { screen: "Review and confirm"; year: number; choice: number };
+      reason: "declined" | "storage";
+    };
 type View = { page: Page; year: number; detail?: Detail };
 const initialView: View = { page: "Dashboard", year: years[0] };
 
@@ -355,6 +268,30 @@ export default function Portal() {
   const [logged, setLogged] = useState(true);
   const [view, setView] = useState<View>(initialView);
   const { page, year, detail } = view;
+  const content = useRef<HTMLElement>(null);
+  const previousPage = useRef(page);
+  const [filter, setFilter] = useState("All semesters");
+  const feesOrigin = useRef<Page>("Dashboard");
+
+  useLayoutEffect(() => {
+    const from = previousPage.current;
+    previousPage.current = page;
+    if (page === "Fees" && from !== page) feesOrigin.current = from;
+    if (from === page || !content.current) return;
+
+    // Reset only after the destination mounts, before the browser paints.
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const offset = pages.indexOf(page) > pages.indexOf(from) ? 10 : -10;
+    const animation = content.current.animate(
+      [
+        { opacity: 0, transform: `translateX(${offset}px)` },
+        { opacity: 1, transform: "translateX(0)" },
+      ],
+      { duration: 240, easing: "cubic-bezier(0.25, 0.1, 0.25, 1)" },
+    );
+    return () => animation.cancel();
+  }, [page]);
   const [ledger, setLedger] = useState(payments);
   const [seen, setSeen] = useState("");
 
@@ -366,9 +303,13 @@ export default function Portal() {
     if (replace) window.history.replaceState(state, "", url);
     else window.history.pushState(state, "", url);
     setView(next);
-    window.scrollTo(0, 0);
+    if (next.detail?.screen !== detail?.screen) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
   }
   function go(destination: Page) {
+    if (!detail && destination === page) return;
+    setFilter("All semesters");
     navigate(
       {
         page: destination,
@@ -439,7 +380,25 @@ export default function Portal() {
       amounts: Object.fromEntries(selected.map((s) => [s.number, s.remaining])),
     };
     const updated = [entry, ...ledger];
-    sessionStorage.setItem("avicenna-demo", JSON.stringify(updated));
+    function fail(reason: "declined" | "storage") {
+      if (!review) return;
+      navigate(
+        { page, year, detail: { screen: "Payment failed", attempt: entry, review, reason } },
+        true,
+      );
+    }
+    // Consume the demo decline once so the same selection can be retried.
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("demoPayment") === "fail") {
+      url.searchParams.delete("demoPayment");
+      window.history.replaceState(window.history.state, "", url);
+      return fail("declined");
+    }
+    try {
+      sessionStorage.setItem("avicenna-demo", JSON.stringify(updated));
+    } catch {
+      return fail("storage");
+    }
     setLedger(updated);
     navigate(
       { page, year, detail: { screen: "Payment receipt", id: entry.id } },
@@ -480,9 +439,17 @@ export default function Portal() {
             confirm={confirmPayment}
           />
         )}
+        {detail.screen === "Payment failed" && (
+          <PaymentResult
+            payment={detail.attempt}
+            failure={detail.reason}
+            retry={() => navigate({ page, year, detail: detail.review }, true)}
+            fees={() => go("Fees")}
+          />
+        )}
         {detail.screen === "Payment receipt" &&
           (receipt ? (
-            <Confirmation
+            <PaymentResult
               payment={receipt}
               history={() => go("Payment history")}
             />
@@ -496,7 +463,21 @@ export default function Portal() {
     <>
       <header>
         <div className="bar">
-          <Brand />
+          {dashboard ? (
+            <Brand />
+          ) : (
+            <div className="inline pageTitle">
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Go back"
+                onClick={() => go(page === "Fees" ? feesOrigin.current : "Dashboard")}
+              >
+                <ArrowLeft />
+              </Button>
+              <h1>{page}</h1>
+            </div>
+          )}
           <nav aria-label="Student portal">
             {pages.map((name, i) => {
               const Icon = icons[i];
@@ -509,35 +490,61 @@ export default function Portal() {
                   onClick={() => go(name)}
                 >
                   <Icon data-icon="inline-start" />
-                  <span>{name}</span>
+                  <span>{name === "Payment history" ? "History" : name}</span>
                 </Button>
               );
             })}
           </nav>
-          <div className="actions">
-            <Button
-              variant="ghost"
-              className="bell"
-              aria-label="Notifications"
-              onClick={() => open({ screen: "Notifications" })}
-            >
-              <Bell data-icon="inline-start" />
-              {seen !== notificationKey && <i />}
-            </Button>
-            <Button
-              variant="ghost"
-              aria-label="Profile"
-              onClick={() => open({ screen: "Profile" })}
-            >
-              <Avatar className="avatar">
-                <AvatarFallback>AS</AvatarFallback>
-              </Avatar>
-              <ChevronDown data-icon="inline-end" />
-            </Button>
-          </div>
+          {dashboard && (
+            <div className="actions">
+              <Button
+                variant="ghost"
+                className="bell"
+                aria-label="Notifications"
+                onClick={() => open({ screen: "Notifications" })}
+              >
+                <Bell data-icon="inline-start" />
+                {seen !== notificationKey && <i />}
+              </Button>
+              <Button
+                variant="ghost"
+                aria-label="Profile"
+                onClick={() => open({ screen: "Profile" })}
+              >
+                <Avatar className="avatar">
+                  <AvatarFallback>AS</AvatarFallback>
+                </Avatar>
+                <ChevronDown data-icon="inline-end" />
+              </Button>
+            </div>
+          )}
+          {page === "Fees" && rows.length > 0 && (
+            <PortalSelect
+              label="Semester status"
+              icon={ListFilter}
+              value={filter}
+              onValueChange={(value) => {
+                setFilter(value);
+                window.scrollTo({ top: 0, behavior: "instant" });
+              }}
+              options={["All semesters", "To pay", "Paid"].map((label) => ({
+                label,
+                value: label,
+              }))}
+            />
+          )}
         </div>
       </header>
-      <main className={page === "Fees" ? "feesPage" : undefined}>
+      <main
+        key={page}
+        ref={content}
+        className={cn(
+          "portalPage",
+          dashboard && "dashboard",
+          page === "Fees" && "feesPage",
+          page === "Payment history" && "historyPage",
+        )}
+      >
         {page === "Fees" ? (
           <Fees
             year={year}
@@ -547,45 +554,39 @@ export default function Portal() {
             payYear={() =>
               open({ screen: "Review and confirm", year, choice: 0 })
             }
-            ledger={ledger}
+            filter={filter}
+            setFilter={setFilter}
           />
         ) : (
           <>
-            <div className={cn("intro", dashboard && "studentIntro")}>
-              <div>
-                <h1>{dashboard ? student.name : page}</h1>
-                <Badge variant="secondary" className="identity">
-                  {!dashboard && <IdCard aria-hidden="true" />}
-                  {student.id}
-                  <span aria-hidden="true">{dashboard ? null : "•"}</span>
-                  {student.program}
-                </Badge>
+            {dashboard && (
+              <div className="intro studentIntro">
+                <div>
+                  <h1>{student.name}</h1>
+                  <Badge variant="secondary" className="identity">
+                    {student.id}
+                    <span aria-hidden="true" />
+                    {student.program}
+                  </Badge>
+                </div>
               </div>
-            </div>
+            )}
             {dashboard && (
               <div className="sectionTitle">
                 <h2 className="inline">
                   <Wallet />
                   Payments
                 </h2>
-                <Select
+                <PortalSelect
+                  label="Academic year"
+                  icon={CalendarDays}
                   value={String(year)}
                   onValueChange={(v) => setYear(Number(v))}
-                >
-                  <SelectTrigger className="year" aria-label="Academic year">
-                    <CalendarDays />
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      {years.map((y) => (
-                        <SelectItem key={y} value={String(y)}>
-                          {period(y)}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>{" "}
+                  options={years.map((y) => ({
+                    value: String(y),
+                    label: period(y),
+                  }))}
+                />
               </div>
             )}
             {dashboard && <Overview rows={rows} pay={start} />}
