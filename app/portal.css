@@ -15,13 +15,15 @@
   --pad: 26px;
   --font-ui: "Source Sans 3 Variable", sans-serif;
   --font-title: "Poppins", "Source Sans 3 Variable", sans-serif;
-  --sky-top: #cdd7ea;
-  --sky-end: #fafafb;
+  --sky-top: #d3e2fd;
+  --sky-end: #fcfcfd;
   --panel: #fff;
   --rule: #23366b1f;
   --field: #6b7280;
   --text: #1d2024;
-  --text-soft: #4a515d;
+  --text-soft: #3f4653;
+  /* Column titles: a step darker than the figures under them. */
+  --label: #2a303b;
   --navy: #23366b;
   --navy-deep: #1a2952;
   --overdue: #b4232b;
@@ -31,8 +33,9 @@
 }
 body {
   margin: 0;
-  /* Safari tints its bottom bar with this, so keep it equal to the gradient's end. */
-  background: var(--sky-end);
+  /* Safari 26 ignores theme-color and tints its bars with this color instead. The visible page
+     is painted over it by body::before. */
+  background: var(--sky-top);
   min-height: 100dvh;
   color: var(--ink);
   font:
@@ -40,22 +43,37 @@ body {
     sans-serif;
   font-variant-numeric: tabular-nums;
 }
-/* Page light: a tint of the logo navy at the top only. It scrolls away with the page,
-   so everything below the student's name sits on a plain, near-white ground. */
+/* Page light: near white, with three soft pools of pale logo blue
+   so it reads as lit glass, not flat paint. Both ends are plain: the top equals the status
+   bar (--sky-top) and the foot equals the browser's bottom bar (--sky-end).
+   Fixed to the screen, so it stays blended on scroll. */
 body::before {
+  /* The browser bars need a clear color, the page a light one: so the blue starts strong at
+     the very top and is gone within 220px. Phones hold it for the height of their header. */
+  --sky-hold: 0px;
   content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(380px + env(safe-area-inset-top));
+  position: fixed;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(
-    var(--sky-top) calc(64px + env(safe-area-inset-top)),
-    #d9e1ef 28%,
-    #e8edf5 50%,
-    #f4f6fa 74%,
-    var(--sky-end)
-  );
+  background:
+    linear-gradient(
+      var(--sky-top) var(--sky-hold),
+      #e8f0fe calc(var(--sky-hold) + 56px),
+      #f8fbff calc(var(--sky-hold) + 130px),
+      transparent calc(var(--sky-hold) + 220px),
+      transparent 72%,
+      var(--sky-end) 97%
+    ),
+    radial-gradient(70% 34% at 100% 26%, #f1f6fe, transparent),
+    radial-gradient(62% 30% at 0% 52%, #f5f8fe, transparent),
+    radial-gradient(80% 34% at 92% 78%, #f4f8fe, transparent),
+    #fefeff;
+}
+@media (max-width: 790px) {
+  body::before {
+    --sky-hold: calc(82px + env(safe-area-inset-top));
+  }
 }
 svg {
   width: 19px;

@@ -29,7 +29,8 @@
   min-height: 36px;
   padding: 0 14px;
   border-radius: 18px;
-  background: #ffffffa6;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #23366b1a;
 }
 .record dd {
   display: flex;
@@ -80,8 +81,14 @@
   padding: 24px 28px;
   border-radius: 20px;
   color: #fff;
-  background: var(--navy);
-  box-shadow: 0 18px 32px -20px #1a2952a6;
+  /* Polished: light falls from the top left and a fine bright line catches the top edge. */
+  background:
+    radial-gradient(90% 120% at 0% 0%, #ffffff2e, transparent 55%),
+    linear-gradient(150deg, #2f4785, var(--navy) 48%, var(--navy-deep));
+  box-shadow:
+    inset 0 1px #ffffff47,
+    inset 0 0 0 1px #ffffff14,
+    0 14px 26px -16px #1a295280;
 }
 .due > :not(.campus) {
   position: relative;
@@ -98,7 +105,7 @@
 }
 .dashboard .due h2 {
   font-family: var(--font-ui);
-  font-weight: 400;
+  font-weight: 450;
   letter-spacing: 0;
   display: flex;
   align-items: center;
@@ -183,7 +190,7 @@
 .feeTable :is(th, td) {
   padding: 14px 10px;
   text-align: right;
-  font-weight: 400;
+  font-weight: 450;
 }
 .feeTable :is(th, td):first-child {
   padding-left: 24px;
@@ -199,13 +206,14 @@
 .feeTable thead th {
   padding-block: 10px;
   font-size: 14px;
-  color: var(--text-soft);
+  font-weight: 600;
+  color: var(--label);
 }
 .feeTable :is(tbody, tfoot) :is(th, td) {
   border-top: 1px solid #23366b14;
 }
 .feeTable td {
-  font-weight: 400;
+  font-weight: 450;
   color: var(--text-soft);
 }
 .feeTable tfoot :is(th, td) {
@@ -351,8 +359,8 @@
     font-family: var(--font-ui);
     letter-spacing: 0;
     font-size: 14px;
-    font-weight: 400;
-    color: var(--text-soft);
+    font-weight: 600;
+    color: var(--label);
   }
 }
 
@@ -361,7 +369,9 @@
     font-size: 21px;
   }
   .yearMarks,
-  .dashboard .portalSelect > svg:first-child {
+  .dashboard .portalSelect > svg:first-child,
+  .feeTable .tag,
+  .feeTable .statusCell svg {
     display: none;
   }
   .feeTable tr {

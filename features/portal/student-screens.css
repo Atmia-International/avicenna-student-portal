@@ -141,7 +141,6 @@ main.studentScreen:has(> .reviewBody) {
   gap: 8px;
   padding: 14px var(--review-inset) max(16px, env(safe-area-inset-bottom));
   text-align: center;
-  background: #fff;
   border-top: 1px solid var(--rule);
 }
 .ui .confirmArea p {
@@ -302,7 +301,7 @@ main.studentScreen:has(> .reviewBody) {
   padding: 14px 16px;
   border-radius: 0;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 450;
   text-align: left;
 }
 .ui .noticeList [data-slot="button"]:hover {
@@ -340,5 +339,21 @@ main.studentScreen:has(> .reviewBody) {
   }
   .ui .paymentResult :is([data-slot="card-content"], [data-slot="card-footer"]) {
     padding-inline: 18px;
+  }
+}
+/* Phones: the heading stays put in the status bar color, like the main header. */
+@media (max-width: 790px) {
+  .studentScreen:not(:has(> .reviewBody)) .screenHeading {
+    position: sticky;
+    top: calc(10px + env(safe-area-inset-top));
+    z-index: 5;
+  }
+  .studentScreen:not(:has(> .reviewBody)) .screenHeading::before {
+    content: "";
+    position: absolute;
+    inset: calc(-40px - env(safe-area-inset-top)) calc(50% - 50vw) -10px;
+    z-index: -1;
+    background: var(--sky-top);
+    pointer-events: none;
   }
 }
