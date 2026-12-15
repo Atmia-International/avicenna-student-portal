@@ -4,7 +4,7 @@
 :root {
   --ink: #171a33;
   --muted-foreground: #666e85;
-  --brand: #4840a8;
+  --brand: #334a7d;
   --primary: var(--brand);
   --foreground: var(--ink);
   --card-foreground: var(--ink);
