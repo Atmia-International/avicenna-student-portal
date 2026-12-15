@@ -1,110 +1,57 @@
-main.studentScreen:not(.login) {
+main.studentScreen {
   max-width: 560px;
-  padding: 32px 0 max(24px, env(safe-area-inset-bottom));
-  gap: 18px;
-  grid-template-columns: minmax(0, 1fr);
+  padding: 28px 0 max(24px, env(safe-area-inset-bottom));
 }
 .screenHeading,
 .studentIdentity,
-.reviewLine,
-.screenLines > div,
 .caughtUp {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.screenHeading h1 {
-  font-size: clamp(19px, 5vw, 24px);
-  letter-spacing: -0.7px;
+.ui .screenHeading h1 {
+  font-size: 22px;
   outline: none;
 }
-.screenHeading [data-slot="button"] {
-  height: 40px;
-  width: 40px;
-  border-radius: 50%;
-  background: white;
+.studentScreen section > h2 {
+  margin-bottom: 12px;
 }
-.studentScreen .screenCard {
-  padding: 22px;
-  gap: 18px;
-}
-.screenCard [data-slot="card-header"] {
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--line);
-}
-.studentIdentity b {
-  font-size: 16px;
+.ui .screenCard {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
 }
 .studentIdentity .avatar {
-  width: 46px;
-  height: 46px;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  color: #fff;
+  background: var(--navy);
+  font-size: 15px;
+  font-weight: 600;
 }
-.studentScreen h2 {
+.ui .studentIdentity .name {
   font-size: 16px;
 }
-.studentScreen section h2 {
-  margin: 0 0 10px 3px;
+.studentScreen .lines small {
+  display: block;
 }
-.reviewLine,
-.screenLines > div,
-.reviewBody [data-slot="card-footer"] {
-  justify-content: space-between;
+
+.ui .screenCard [data-slot="card-content"] {
+  padding: 0;
+  font-size: 16px;
 }
-.reviewLine span,
-.screenLines dt,
-.confirmArea p {
-  color: var(--muted-foreground);
-  font-size: 13px;
+.screenCard [data-slot="card-content"] h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
 }
-.reviewCard [data-slot="card-content"] > [data-slot="select-trigger"] {
-  margin-top: 10px;
-}
-.reviewBody .portalSelect {
-  width: 100%;
-  height: auto;
-  justify-content: flex-start;
-  text-align: left;
-  white-space: normal;
-}
-.reviewBody .portalSelect svg:last-child {
-  margin-left: auto;
-}
-.screenLines {
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
-}
-.screenLines dd {
-  font-weight: 700;
-}
-.screenLines dt small {
-  font-size: 12px;
-}
-.screenLines dt:has(small) {
-  font-weight: 650;
-  color: var(--ink);
-}
-.screenLines .credit,
-.caughtUp {
-  color: #087858;
-}
-.reviewBody [data-slot="card-footer"] {
-  padding-top: 14px;
-  border-color: var(--line);
-  font-weight: 650;
-}
-.reviewBody [data-slot="card-footer"] small {
-  display: inline;
-}
-.reviewBody strong {
-  font-size: 26px;
-  color: var(--brand);
-  letter-spacing: -0.9px;
-}
-main.studentScreen:not(.login):has(> .reviewBody) {
+
+/* Review and payment result: the page scrolls between a fixed title and a fixed action. */
+main.studentScreen:has(> .reviewBody) {
   width: 100%;
   max-width: 600px;
-  height: 100vh;
   height: 100dvh;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 0;
@@ -112,175 +59,197 @@ main.studentScreen:not(.login):has(> .reviewBody) {
   --review-inset: clamp(14px, 4vw, 20px);
 }
 .studentScreen:has(> .reviewBody) .screenHeading {
-  padding: max(10px, env(safe-area-inset-top)) var(--review-inset) 10px;
+  padding: max(12px, env(safe-area-inset-top)) var(--review-inset) 12px;
 }
 .reviewBody {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px var(--review-inset) 20px;
+  padding: 8px var(--review-inset) 24px;
   scroll-padding-block: 12px;
 }
-.paymentMethod {
-  margin-top: 14px;
-  gap: 8px;
+.review {
+  display: grid;
+  align-content: start;
+  /* Cards keep their full height; the page scrolls instead. */
+  grid-auto-rows: max-content;
+  gap: 16px;
 }
-.paymentMethod label {
-  font-weight: 700;
+/* Who, what and how: one list of rows. */
+.choices > * {
+  min-height: 68px;
+  padding: 12px 16px;
 }
-.reviewBody .screenLines {
-  border-top: 1px solid var(--line);
-  padding-top: 14px;
+.choices > * + * {
+  border-top: 1px solid var(--rule);
+}
+.choices .avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+}
+.ui .choiceRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: auto;
+  border-width: 0;
+  border-radius: 0;
+  font-size: 16px;
+  text-align: left;
+  color: var(--text);
+  background: none;
+  box-shadow: none;
+}
+.ui .choices > .choiceRow {
+  border-top: 1px solid var(--rule);
+}
+.ui .choices > .choiceRow:last-child {
+  border-radius: 0 0 19px 19px;
+}
+.ui button.choiceRow {
+  cursor: pointer;
+}
+.ui button.choiceRow:is(:hover, [data-state="open"]) {
+  background: #f5f7fa;
+}
+.ui button.choiceRow:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -3px;
+}
+.choiceText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.choiceText > :last-child {
+  font: 500 15px/1.5 var(--font-title);
+}
+.ui .choiceRow > svg {
+  width: 20px;
+  height: 20px;
+  color: var(--navy);
+  opacity: 1;
+}
+.ui .choiceRow .tag svg {
+  color: var(--navy);
 }
 .confirmArea {
+  display: grid;
+  gap: 8px;
+  padding: 14px var(--review-inset) max(16px, env(safe-area-inset-bottom));
   text-align: center;
-  background: white;
-  border-top: 1px solid var(--line);
-  padding: 12px var(--review-inset) max(14px, env(safe-area-inset-bottom));
-  box-shadow: 0 -5px 20px #171a3305;
+  background: #fff;
+  border-top: 1px solid var(--rule);
 }
-@media (min-width: 601px) {
-  .confirmArea {
-    border: 1px solid var(--line);
-    border-radius: 18px 18px 0 0;
-  }
+.ui .confirmArea p {
+  font-size: 14px;
 }
-@media (max-height: 520px) {
-  .studentScreen:has(> .reviewBody) .screenHeading {
-    padding-block: 4px;
-  }
-  .confirmArea {
-    padding-block: 6px max(6px, env(safe-area-inset-bottom));
-  }
-}
-.confirmArea p {
-  font-size: 12px;
-  margin: 0 0 10px;
-}
-.confirmArea .primary,
-.studentScreen .signOut {
+.ui .confirmArea .solid,
+.ui .signOut {
   width: 100%;
-  padding: 15px;
-  border-radius: 12px;
+  min-height: 52px;
+  font-size: 16px;
 }
-.studentScreen .noticeList [data-slot="button"],
-.caughtUp {
-  justify-content: flex-start;
-  padding: 16px 18px;
-  gap: 13px;
-  border-radius: 0;
-  text-align: left;
-}
-.noticeList button + button {
-  border-top: 1px solid var(--line);
-}
-.noticeList button > svg:last-child {
-  margin-left: auto;
-  color: var(--brand);
-}
-.noticeList .tile {
-  flex-shrink: 0;
-}
-.studentScreen .signOut {
-  color: #b62b38;
-}
-.confirmArea .link {
-  width: 100%;
-  min-height: 40px;
-  margin-top: 4px;
-}
-@media (max-width: 600px) {
-  main.studentScreen:not(.login) {
-    padding-top: 12px;
-    gap: 14px;
+/* With room to spare the action sits right under the card it confirms. */
+@media (min-width: 601px) and (min-height: 600px) {
+  main.studentScreen:has(> .reviewBody) {
+    height: auto;
+    grid-template-rows: auto;
+    padding: 28px 0 40px;
   }
-  .studentScreen .screenCard {
-    padding: 16px;
-    gap: 14px;
+  .reviewBody {
+    overflow: visible;
+    padding-bottom: 20px;
   }
-  .screenCard [data-slot="card-header"] {
-    padding-bottom: 14px;
-  }
-  .screenLines {
-    gap: 9px;
-    margin-top: 12px;
-  }
-  .studentIdentity small {
-    font-size: 11px;
-  }
-  .studentScreen .noticeList [data-slot="button"] {
-    padding: 14px;
+  .confirmArea {
+    padding-block: 0;
+    background: none;
+    border: 0;
   }
 }
-/* Keep the amount and reference easy to find in both payment states. */
-.studentScreen .paymentResult {
-  --result-accent: var(--brand);
-  --result-tint: #ececfc;
-  --result-pad: clamp(16px, 5vw, 24px);
+/* Wide screens: choices on the left, the bill and its button on the right. */
+@media (min-width: 860px) and (min-height: 600px) {
+  main.studentScreen:has(> .review) {
+    max-width: 960px;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 24px;
+    padding: 36px 20px 40px;
+    --review-inset: 0px;
+  }
+  .studentScreen:has(> .review) .screenHeading {
+    grid-column: 1 / -1;
+    padding-bottom: 20px;
+  }
+  .review {
+    display: contents;
+  }
+  .choices {
+    grid-area: 2 / 1 / 4 / 2;
+    align-self: start;
+  }
+  .choices > * {
+    min-height: 84px;
+    padding-inline: 24px;
+  }
+  .review .bill {
+    grid-area: 2 / 2;
+  }
+  .review + .confirmArea {
+    grid-area: 3 / 2;
+    align-content: start;
+    padding-top: 16px;
+  }
+}
+
+/* Payment result */
+.ui .paymentResult {
+  --result-color: #185a3d;
+  --result-tint: #1f6b4a1f;
   padding: 0;
   gap: 0;
 }
 .paymentResult[data-failed="true"] {
-  --result-accent: #b62b38;
-  --result-tint: #ffebed;
+  --result-color: #9c1b23;
+  --result-tint: #b4232b1f;
 }
 .paymentResult [data-slot="card-header"] {
   justify-items: center;
+  gap: 10px;
+  padding: 28px 24px 24px;
   text-align: center;
-  padding: 26px var(--result-pad) 22px;
-  background: #ffffff80;
-  gap: 9px;
+  border-bottom: 1px solid var(--rule);
 }
 .paymentResult [data-slot="card-title"] {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  padding: 4px 14px 4px 10px;
+  border-radius: 16px;
+  font: 600 16px/1.5 var(--font-ui);
+  letter-spacing: 0;
+  color: var(--result-color);
   background: var(--result-tint);
-  border-radius: 24px;
-  padding: 6px 12px;
-  color: var(--result-accent);
-  font: 650 15px/1.4 "Inter Variable", sans-serif;
-  letter-spacing: -0.25px;
-}
-.paymentResult [data-slot="card-title"] svg {
-  width: 17px;
-  height: 17px;
-  stroke-width: 2.2;
-}
-.resultAmount {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
-  color: var(--muted-foreground);
-  font-size: 14px;
-  font-weight: 600;
 }
 .resultAmount strong {
-  font-size: clamp(34px, 10vw, 42px);
+  color: var(--text);
+  font-size: 44px;
   line-height: 1.15;
-  color: #223365;
-  font-weight: 750;
-  letter-spacing: -1.5px;
+  letter-spacing: -0.03em;
 }
 .paymentResult [data-slot="card-description"] {
-  font-size: 13px;
+  font-size: 16px;
+  color: var(--text-soft);
   text-wrap: balance;
 }
-.paymentResult [data-slot="card-content"] {
-  padding: 0 var(--result-pad);
-}
-.paymentResult .studentIdentity {
-  padding-block: 18px;
-}
-.paymentResult .avatar {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-}
-.paymentResult .screenLines {
-  margin: 0;
-  padding-block: 18px;
-  gap: 14px;
+.ui .paymentResult [data-slot="card-content"] {
+  display: grid;
+  gap: 20px;
+  padding: 20px 24px;
+  font-size: 16px;
 }
 .paymentResult dt {
   display: flex;
@@ -288,29 +257,25 @@ main.studentScreen:not(.login):has(> .reviewBody) {
   gap: 8px;
 }
 .paymentResult dt svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
+  color: var(--navy);
 }
-.paymentResult dd {
-  font-size: 13px;
-  font-weight: 650;
-  text-align: right;
+.paymentResult .lines > div {
+  align-items: center;
 }
-.reviewBody .paymentResult [data-slot="card-footer"] {
-  padding: 14px var(--result-pad);
-  border-top: 1px dashed #c6ccda;
-  background: #f4f6fc99;
-  color: var(--muted-foreground);
-  font-size: 12px;
-  font-weight: 500;
-  gap: 8px;
+.paymentResult [data-slot="card-footer"] {
+  gap: 12px;
+  padding: 14px 24px;
+  border: 0;
+  font-size: 14px;
+  color: var(--text-soft);
+  background: #f5f7fa;
 }
 .paymentResult code {
   display: block;
-  margin-top: 3px;
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
+  font: 600 16px/1.5 var(--font-ui);
+  color: var(--text);
   user-select: all;
   overflow-wrap: anywhere;
 }
@@ -318,26 +283,62 @@ main.studentScreen:not(.login):has(> .reviewBody) {
   margin-left: auto;
   text-align: right;
 }
-.paymentResult [data-slot="button"] {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border: 1px solid var(--line);
+.paymentResult [data-slot="card-footer"] [data-slot="button"] {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
   border-radius: 12px;
-  background: white;
-  color: var(--brand);
+  color: var(--navy);
+  background: #23366b12;
 }
-@media (max-height: 660px) {
-  .paymentResult [data-slot="card-header"] {
-    padding-block: 12px;
-    gap: 4px;
+
+/* Notifications and profile */
+.ui .noticeList [data-slot="button"],
+.caughtUp {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 0;
+  font-size: 16px;
+  font-weight: 400;
+  text-align: left;
+}
+.ui .noticeList [data-slot="button"]:hover {
+  color: var(--text);
+  background: #f5f7fa;
+}
+.ui .noticeList b {
+  font: 500 15px/1.5 var(--font-title);
+}
+.ui .noticeList button + button {
+  border-top: 1px solid #23366b14;
+}
+.noticeList button > svg {
+  color: var(--navy);
+}
+.noticeList button > svg:last-child {
+  margin-left: auto;
+}
+.caughtUp {
+  color: var(--paid);
+}
+.ui .signOut {
+  color: var(--overdue);
+  border-color: #b4232b4d;
+}
+.ui .signOut:hover {
+  color: var(--overdue);
+  background: #b4232b0f;
+  border-color: #b4232b80;
+}
+@media (max-width: 600px) {
+  .ui .screenCard:not(.paymentResult) {
+    gap: 18px;
+    padding: 18px;
   }
-  .paymentResult .studentIdentity,
-  .paymentResult .screenLines,
-  .reviewBody .paymentResult [data-slot="card-footer"] {
-    padding-block: 10px;
-  }
-  .paymentResult .screenLines {
-    gap: 8px;
+  .ui .paymentResult :is([data-slot="card-content"], [data-slot="card-footer"]) {
+    padding-inline: 18px;
   }
 }

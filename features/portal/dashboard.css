@@ -1,0 +1,406 @@
+
+/* Student: sits straight on the page tint, so the color has a job: it marks whose account this is. */
+.student {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+}
+.dashboard .who p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+.who svg {
+  width: 18px;
+  height: 18px;
+  color: var(--navy);
+}
+.record {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.record > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: #ffffffa6;
+}
+.record dd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.yearMarks {
+  display: flex;
+  gap: 3px;
+}
+.yearMarks i {
+  width: 12px;
+  height: 6px;
+  border-radius: 2px;
+  background: #23366b2e;
+}
+.yearMarks .reached {
+  background: var(--navy);
+}
+.yearPick {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: end;
+}
+.yearPick > span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.record dt svg {
+  width: 16px;
+  height: 16px;
+  color: var(--navy);
+}
+
+/* Next payment: the one solid color block, because paying is what students come here to do. */
+.due {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 28px;
+  border-radius: 20px;
+  color: #fff;
+  background: var(--navy);
+  box-shadow: 0 18px 32px -20px #1a2952a6;
+}
+.due > :not(.campus) {
+  position: relative;
+}
+.due .campus {
+  --stone: var(--navy);
+  inset: auto 16px -10px auto;
+  width: 360px;
+  max-height: none;
+  color: #fff;
+  opacity: 0.28;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%);
+  mask-image: linear-gradient(90deg, transparent, #000 35%);
+}
+.dashboard .due h2 {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  letter-spacing: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.dashboard .due p {
+  color: #d3daea;
+}
+.due strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 48px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.dueAction {
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 20px;
+}
+.due:not(:has(.dueAction)) {
+  justify-content: center;
+}
+.timeLeft {
+  margin-left: 8px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.timeLeft.soon {
+  color: #ffdca6;
+  background: #ffdca61f;
+}
+.timeLeft.overdue {
+  color: #ffd0d0;
+  background: #ffb3b326;
+}
+.due .pay {
+  min-height: 48px;
+  min-width: 160px;
+  padding: 0 28px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+  background: #fff;
+  border-radius: 26px;
+}
+.due .pay:hover {
+  color: var(--navy);
+  background: #e6eaf3;
+}
+.due .pay:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Fees and payments */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+  gap: 24px;
+}
+.columns > section {
+  display: flex;
+  flex-direction: column;
+}
+.columns > section > .sheet {
+  flex: 1;
+}
+.feeTable {
+  width: 100%;
+  height: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.feeTable :is(th, td) {
+  padding: 14px 10px;
+  text-align: right;
+  font-weight: 400;
+}
+.feeTable :is(th, td):first-child {
+  padding-left: 24px;
+  text-align: left;
+}
+.feeTable :is(th, td):last-child {
+  padding-right: 24px;
+}
+.feeTable tfoot th {
+  font-size: 15px;
+  font-weight: 500;
+}
+.feeTable thead th {
+  padding-block: 10px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+.feeTable :is(tbody, tfoot) :is(th, td) {
+  border-top: 1px solid #23366b14;
+}
+.feeTable td {
+  font-weight: 400;
+  color: var(--text-soft);
+}
+.feeTable tfoot :is(th, td) {
+  color: var(--text);
+}
+.feeTable td[data-label="Remaining"] {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.feeTable tfoot :is(th, td) {
+  background: #f5f7fa;
+}
+
+@media (max-width: 1080px) {
+  .columns:not(.account) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .columns.account {
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  }
+  .due .campus {
+    inset: 12px -36px auto auto;
+    width: 270px;
+    -webkit-mask-image: linear-gradient(#000 45%, transparent 78%);
+    mask-image: linear-gradient(#000 45%, transparent 78%);
+  }
+  .due .pay {
+    min-width: 128px;
+  }
+  .dueAction p {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 790px) {
+  .student {
+    gap: 14px 12px;
+  }
+  .dashboard h1 {
+    font-size: 24px;
+  }
+  .record {
+    grid-column: 1 / -1;
+  }
+  .record > div {
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .record dd {
+    gap: 8px;
+  }
+  .yearMarks {
+    gap: 2px;
+  }
+  .yearMarks i {
+    width: 5px;
+  }
+  /* The calendar icon and the menu's own title name this control on phones. */
+  .yearPick {
+    grid-row: 1;
+    align-self: center;
+  }
+  .yearPick > span {
+    display: none;
+  }
+  .columns.account {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .due {
+    padding: 20px;
+  }
+  .due .campus {
+    right: -70px;
+  }
+  .due:not(:has(.dueAction)) .campus {
+    right: -64px;
+    width: 190px;
+  }
+  .due strong {
+    font-size: 44px;
+  }
+  .dueAction {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .feeTable,
+  .feeTable :is(tbody, tfoot) {
+    display: block;
+  }
+  .feeTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* The year total is already in the summary card above. */
+  .feeTable tfoot {
+    display: none;
+  }
+  .feeTable tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr 1fr;
+    padding: 16px;
+  }
+  .feeTable tbody tr + tr {
+    border-top: 1px solid #23366b14;
+  }
+  .feeTable tr > :is(th, td):nth-child(n) {
+    border: 0;
+    padding: 0;
+    background: none;
+    text-align: left;
+  }
+  .feeTable tr > th:first-child {
+    grid-column: 1 / -1;
+    margin-bottom: 14px;
+  }
+  /* The four amounts read as one strip. */
+  .feeTable tr > td[data-label]:nth-child(n) {
+    padding: 10px 0;
+    background: #f5f7fa;
+  }
+  .feeTable tr > td[data-label="Fees"]:nth-child(n) {
+    padding-left: 12px;
+    border-radius: 12px 0 0 12px;
+  }
+  .feeTable tr > td[data-label="Remaining"] {
+    border-radius: 0 12px 12px 0;
+  }
+  .feeTable tr > .statusCell {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+  }
+  .feeTable td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-ui);
+    letter-spacing: 0;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--text-soft);
+  }
+}
+
+@media (max-width: 370px) {
+  .dashboard h1 {
+    font-size: 21px;
+  }
+  .yearMarks,
+  .dashboard .portalSelect > svg:first-child {
+    display: none;
+  }
+  .feeTable tr {
+    grid-template-columns: 1fr 1fr;
+  }
+  .feeTable tr > td[data-label]:nth-child(n) {
+    padding: 8px 12px;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One entrance, top to bottom. Changing the year replays it for the figures only. */
+  .student,
+  .account,
+  .columns:not(.account) > section {
+    animation: settle 560ms var(--ease) backwards;
+  }
+  .account {
+    animation-delay: 60ms;
+  }
+  .columns:not(.account) > section {
+    animation-delay: 130ms;
+  }
+  .columns:not(.account) > section + section {
+    animation-delay: 190ms;
+  }
+  .feeTable {
+    animation: appear 420ms ease-out backwards;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -19,6 +19,9 @@ export const years = courseYears
 export const firstSemester = (year: number) =>
   (year - student.entryYear) * 2 + 1;
 
+export const semesterYear = (semester: number) =>
+  student.entryYear + Math.floor((semester - 1) / 2);
+
 export const period = (year: number) => year + "–" + (year + 1);
 export const money = (amount: number) => "$" + amount.toLocaleString("en-US");
 // ISO calendar dates must render identically across browser and server locales.
@@ -37,6 +40,8 @@ export function today() {
     .toISOString()
     .slice(0, 10);
 }
+export const daysBetween = (from: string, to: string) =>
+  Math.round((Date.parse(to) - Date.parse(from)) / 86400000);
 export type Payment = {
   id: string;
   date: string;
@@ -98,6 +103,8 @@ export function schedule(year: number, ledger: Payment[]) {
   });
 }
 export type Semester = ReturnType<typeof schedule>[number];
+export const deduction = (value: number) =>
+  value ? "−" + money(value) : money(0);
 export const total = (
   rows: Semester[],
   key: "extraCredit" | "tuition" | "scholarship" | "paid" | "remaining",

@@ -4,47 +4,23 @@ import {
   ArrowLeft,
   ListFilter,
   Bell,
-  ChevronRight,
   House,
-  BookOpen,
-  CalendarDays,
-  CheckCircle2,
   ChevronDown,
-  Download,
-  GraduationCap,
   History,
-  ReceiptText,
   Wallet,
 } from "lucide-react";
 import Login, { Brand } from "@/features/portal/Login";
 import {
-  student,
-  firstSemester,
   years,
-  period,
-  money,
-  date,
   today,
   Payment,
   payments,
   schedule,
   Semester,
-  total,
-  amount,
-  semesters,
 } from "../features/portal/finance";
-import { download } from "../features/portal/download";
 
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
 import {
   Screen,
   Review,
@@ -52,205 +28,15 @@ import {
   Notifications,
   Profile,
 } from "@/features/portal/StudentScreens";
-import { ItemGroup, Item, ItemContent, ItemMedia } from "@/components/ui/item";
-
-import { Progress } from "@/components/ui/progress";
 
 import PortalSelect from "@/features/portal/PortalSelect";
+import Dashboard from "@/features/portal/Dashboard";
+import PaymentHistory from "@/features/portal/PaymentHistory";
 import Fees from "@/features/portal/Fees";
-import SemesterStatus from "@/features/portal/SemesterStatus";
 import { cn } from "@/lib/utils";
 const pages = ["Dashboard", "Fees", "Payment history"] as const;
 const icons = [House, Wallet, History];
 type Page = (typeof pages)[number];
-function Overview({
-  rows,
-  pay,
-}: {
-  rows: Semester[];
-  pay: (semester: Semester) => void;
-}) {
-  const due = total(rows, "remaining"),
-    paid = total(rows, "paid"),
-    aid = total(rows, "scholarship");
-  const next = rows.find((s) => s.remaining);
-  const progress = Math.round((paid / (paid + due)) * 100);
-  return (
-    <div className="overview">
-      <Card className="balance">
-        <Wallet className="watermark" aria-hidden="true" />
-        <CardHeader className="inline">
-          Outstanding balance
-          <Badge
-            variant="secondary"
-            className={cn("status", next ? "orange" : "green")}
-          >
-            {next ? "Payment due" : "All paid"}
-          </Badge>
-        </CardHeader>
-        <CardContent>
-          <strong>
-            {money(due)} <small>USD</small>
-          </strong>
-        </CardContent>
-        {next ? (
-          <>
-            <CardFooter className="due">
-              <div className="inline">
-                <CalendarDays />
-                <span>
-                  Due {date(next.deadline)}
-                  <b>
-                    {money(next.remaining)} · Semester {next.number}
-                  </b>
-                </span>
-              </div>
-              <Button variant="default" onClick={() => pay(next)}>
-                Pay now <ChevronRight data-icon="inline-end" />
-              </Button>
-            </CardFooter>
-          </>
-        ) : (
-          <div className="inline">
-            <CheckCircle2 />
-            Paid in full
-          </div>
-        )}
-      </Card>
-      <Card className="panel summary">
-        <CardHeader>
-          <CardTitle className="inline">
-            <GraduationCap />
-            Fee overview
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="chart">
-          <Progress
-            aria-label="Fees paid"
-            value={progress}
-            className="paymentRing"
-            style={{
-              background:
-                "conic-gradient(var(--brand) " +
-                progress +
-                "%, var(--secondary) 0)",
-            }}
-          >
-            <div>
-              <b>{progress}%</b>Paid
-            </div>
-          </Progress>{" "}
-          <div className="legend">
-            {["Total fees", "Scholarship", "Total payable", "Amount paid"].map(
-              (label, i) => (
-                <div key={label}>
-                  <span>{label}</span>
-                  <b>
-                    {
-                      [
-                        money(
-                          total(rows, "tuition") + total(rows, "extraCredit"),
-                        ),
-                        aid ? "−" + money(aid) : "None",
-                        money(due + paid),
-                        money(paid),
-                      ][i]
-                    }
-                  </b>
-                </div>
-              ),
-            )}
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-function Transactions({
-  items,
-  all,
-  open,
-}: {
-  items: Payment[];
-  all: boolean;
-  open: () => void;
-}) {
-  const [periodFilter, setPeriodFilter] = useState("all");
-  const first = periodFilter === "all" ? null : firstSemester(Number(periodFilter));
-  const visible = !all
-    ? items.slice(0, 2)
-    : first === null
-      ? items
-      : items.filter((p) => first in p.amounts || first + 1 in p.amounts);
-  return (
-    <section>
-      <div className="heading">
-        {all ? (
-          <>
-            <div aria-live="polite">
-              <h2>{money(visible.reduce((sum, p) => sum + amount(p), 0))} paid</h2>
-              <small>
-                {visible.length} {visible.length === 1 ? "payment" : "payments"} · USD
-              </small>
-            </div>
-            <PortalSelect
-              label="Academic year"
-              icon={CalendarDays}
-              value={periodFilter}
-              onValueChange={setPeriodFilter}
-              options={[
-                { value: "all", label: "All years" },
-                ...years.map((year) => ({
-                  value: String(year),
-                  label: period(year),
-                })),
-              ]}
-            />
-          </>
-        ) : (
-          <>
-            <h2 className="inline">
-              <ReceiptText />
-              Recent payments
-            </h2>
-            <Button variant="link" className="link" onClick={open}>
-              View all <ChevronRight data-icon="inline-end" />
-            </Button>
-          </>
-        )}
-      </div>
-      <Card className="panel">
-        {!visible.length && <p className="p-5">No payments for this academic year.</p>}
-        <ItemGroup>
-          {visible.map((p) => (
-            <Item className="transaction" key={p.id}>
-              <ItemMedia className="tile">
-                <ReceiptText />
-              </ItemMedia>
-              <ItemContent>
-                <b>{semesters(p)} tuition</b>
-                <small>
-                  {date(p.date)} · {p.method}
-                </small>
-                {all && <small>{p.id}</small>}
-              </ItemContent>
-              <b>{money(amount(p))}</b>
-              <Button
-                variant="outline"
-                className="bordered"
-                aria-label={"Download receipt " + p.id}
-                onClick={() => download(p)}
-              >
-                <Download data-icon="inline-start" />
-                <span>Receipt</span>
-              </Button>
-            </Item>
-          ))}
-        </ItemGroup>
-      </Card>
-    </section>
-  );
-}
 type Detail =
   | { screen: "Notifications" | "Profile" }
   | { screen: "Review and confirm"; year: number; choice: number }
@@ -281,6 +67,8 @@ export default function Portal() {
 
     // Reset only after the destination mounts, before the browser paints.
     window.scrollTo({ top: 0, behavior: "instant" });
+    // The dashboard brings its cards in with CSS.
+    if (page === "Dashboard") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const offset = pages.indexOf(page) > pages.indexOf(from) ? 10 : -10;
     const animation = content.current.animate(
@@ -293,6 +81,8 @@ export default function Portal() {
     return () => animation.cancel();
   }, [page]);
   const [ledger, setLedger] = useState(payments);
+  // Kept here so the choice survives opening a receipt and coming back.
+  const [historyYear, setHistoryYear] = useState<number | null>(null);
   const [seen, setSeen] = useState("");
 
   function navigate(next: View, replace = false) {
@@ -310,6 +100,7 @@ export default function Portal() {
   function go(destination: Page) {
     if (!detail && destination === page) return;
     setFilter("All semesters");
+    setHistoryYear(null);
     navigate(
       {
         page: destination,
@@ -520,7 +311,7 @@ export default function Portal() {
           )}
           {page === "Fees" && rows.length > 0 && (
             <PortalSelect
-              label="Semester status"
+              label="Show semesters"
               icon={ListFilter}
               value={filter}
               onValueChange={(value) => {
@@ -539,7 +330,7 @@ export default function Portal() {
         key={page}
         ref={content}
         className={cn(
-          "portalPage",
+          "ui",
           dashboard && "dashboard",
           page === "Fees" && "feesPage",
           page === "Payment history" && "historyPage",
@@ -557,99 +348,23 @@ export default function Portal() {
             filter={filter}
             setFilter={setFilter}
           />
+        ) : dashboard ? (
+          <Dashboard
+            year={year}
+            changeYear={setYear}
+            rows={rows}
+            ledger={ledger}
+            pay={start}
+            openFees={() => go("Fees")}
+            openHistory={() => go("Payment history")}
+          />
         ) : (
-          <>
-            {dashboard && (
-              <div className="intro studentIntro">
-                <div>
-                  <h1>{student.name}</h1>
-                  <Badge variant="secondary" className="identity">
-                    {student.id}
-                    <span aria-hidden="true" />
-                    {student.program}
-                  </Badge>
-                </div>
-              </div>
-            )}
-            {dashboard && (
-              <div className="sectionTitle">
-                <h2 className="inline">
-                  <Wallet />
-                  Payments
-                </h2>
-                <PortalSelect
-                  label="Academic year"
-                  icon={CalendarDays}
-                  value={String(year)}
-                  onValueChange={(v) => setYear(Number(v))}
-                  options={years.map((y) => ({
-                    value: String(y),
-                    label: period(y),
-                  }))}
-                />
-              </div>
-            )}
-            {dashboard && <Overview rows={rows} pay={start} />}
-            {dashboard && (
-              <section className="schedule">
-                <div className="heading">
-                  <h2 className="inline">
-                    <BookOpen />
-                    Semester breakdown
-                  </h2>
-                  <Button
-                    variant="link"
-                    className="link"
-                    onClick={() => go("Fees")}
-                  >
-                    View fees <ChevronRight data-icon="inline-end" />
-                  </Button>
-                </div>
-                <Card className="panel">
-                  {" "}
-                  <div className="row labels">
-                    {[
-                      "Semester",
-                      "Due date",
-                      "Payable",
-                      "Paid",
-                      "Remaining",
-                      "Status",
-                    ].map((l) => (
-                      <span key={l}>{l}</span>
-                    ))}
-                  </div>
-                  {rows.map((s) => {
-                    return (
-                      <div className="semester" key={s.number}>
-                        <div className="row">
-                          <div className="inline">
-                            <span className="tile">
-                              <BookOpen />
-                            </span>
-                            <div>
-                              <b>Semester {s.number}</b>
-                              <small>{s.term}</small>
-                            </div>
-                          </div>
-                          <span className="deadline">{date(s.deadline)}</span>
-                          <span data-label="Payable">{money(s.payable)}</span>
-                          <span data-label="Paid">{money(s.paid)}</span>
-                          <b data-label="Remaining">{money(s.remaining)}</b>
-                          <SemesterStatus s={s} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </Card>{" "}
-              </section>
-            )}
-            <Transactions
-              items={ledger}
-              all={!dashboard}
-              open={() => go("Payment history")}
-            />
-          </>
+          <PaymentHistory
+            items={ledger}
+            year={historyYear}
+            changeYear={setHistoryYear}
+            openReceipt={(id) => open({ screen: "Payment receipt", id })}
+          />
         )}
       </main>
     </>

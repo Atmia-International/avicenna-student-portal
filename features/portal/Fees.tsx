@@ -1,21 +1,12 @@
-import { useLayoutEffect, useRef } from "react";
 import {
+  BookOpen,
   CalendarDays,
-  ChevronLeft,
-  ChevronRight,
+  ChevronDown,
   FileText,
+  ReceiptText,
   Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
 import {
   Empty,
   EmptyHeader,
@@ -23,7 +14,6 @@ import {
   EmptyDescription,
   EmptyMedia,
 } from "@/components/ui/empty";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   courseYears,
   years,
@@ -31,15 +21,19 @@ import {
   date,
   period,
   money,
+  deduction,
   total,
   type Semester,
 } from "./finance";
 import { download } from "./download";
+import TuitionArt from "./TuitionArt";
+import YearStrip from "./YearStrip";
 import SemesterStatus from "./SemesterStatus";
 import "./fees.css";
 
-type YearProps = { year: number; changeYear: (year: number) => void };
-type FeesProps = YearProps & {
+type FeesProps = {
+  year: number;
+  changeYear: (year: number) => void;
   rows: Semester[];
   filter: string;
   setFilter: (value: string) => void;
@@ -47,147 +41,123 @@ type FeesProps = YearProps & {
   payYear: () => void;
 };
 
-function YearPicker({ year, changeYear }: YearProps) {
-  const index = courseYears.indexOf(year);
-  const strip = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const track = strip.current;
-    const active = track?.querySelector<HTMLElement>('[data-state="on"]');
-    if (!track || !active) return;
-    const center = () => {
-      track.scrollLeft =
-        active.offsetLeft - (track.clientWidth - active.offsetWidth) / 2;
-    };
-    center();
-    const observer = new ResizeObserver(center);
-    observer.observe(track);
-    return () => observer.disconnect();
-  }, [year]);
+function YearBill({
+  year,
+  rows,
+  payYear,
+}: Pick<FeesProps, "year" | "rows" | "payYear">) {
+  const remaining = total(rows, "remaining");
+  const paid = total(rows, "paid");
+  const percent = Math.round((paid / (paid + remaining)) * 100);
   return (
-    <section className="yearPicker">
-      <div className="yearCaption">
-        <h2>Academic year</h2>
+    <section className="sheet bill" aria-labelledby="year-bill">
+      <TuitionArt />
+      <h2 id="year-bill">
+        {remaining ? "Left to pay" : "Paid in full"} for {period(year)}
+      </h2>
+      <strong>{money(remaining || paid)}</strong>
+      <div className="paidBar" aria-hidden="true">
+        <span style={{ width: percent + "%" }} />
+      </div>
+      <p className="billNote">
         <span>
-          Year {index + 1} of {courseYears.length}
+          {money(paid)} of {money(paid + remaining)} paid
         </span>
-      </div>
-      <div className="yearControls">
-        <Button
-          size="icon"
-          variant="outline"
-          disabled={index === 0}
-          aria-label="Previous academic year"
-          onClick={() => changeYear(courseYears[index - 1])}
-        >
-          <ChevronLeft />
+        <span>{percent}%</span>
+      </p>
+      {/* With one semester left, its own Pay button already covers the year. */}
+      {rows.filter((s) => s.remaining > 0).length > 1 && (
+        <Button variant="ghost" className="soft" onClick={payYear}>
+          Pay {money(remaining)} in full
         </Button>
-        <div ref={strip} className="yearScroll">
-          <ToggleGroup
-            type="single"
-            aria-label="Academic year"
-            value={String(year)}
-            onValueChange={(value) => {
-              if (value) changeYear(Number(value));
-            }}
-          >
-            {courseYears.map((y) => (
-              <ToggleGroupItem
-                key={y}
-                value={String(y)}
-                aria-label={period(y)}
-                aria-current={years[0] === y ? "date" : undefined}
-              >
-                {y}–{String(y + 1).slice(-2)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </div>
-        <Button
-          size="icon"
-          variant="outline"
-          disabled={index === courseYears.length - 1}
-          aria-label="Next academic year"
-          onClick={() => changeYear(courseYears[index + 1])}
-        >
-          <ChevronRight />
-        </Button>
-      </div>
+      )}
     </section>
   );
 }
 
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 function SemesterCard({
   s,
+  expanded,
   start,
-}: { s: Semester } & Pick<FeesProps, "start">) {
-  const paid = s.remaining === 0;
+}: { s: Semester; expanded: boolean } & Pick<FeesProps, "start">) {
   return (
-    <Card className="panel semesterCard">
-      <CardHeader>
-        <div className="termTitle">
-          <CardTitle role="heading" aria-level={2}>
-            Semester {s.number}
-          </CardTitle>
-          <SemesterStatus s={s} />
+    <article className="sheet semesterCard">
+      <div className="semesterHead">
+        <span className="tag">
+          <BookOpen />
+        </span>
+        <div>
+          <h2>Semester {s.number}</h2>
+          <small>{s.term}</small>
         </div>
-        <CardDescription>
-          {s.term} · Due <time dateTime={s.deadline}>{date(s.deadline)}</time>
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <dl className="termTotals">
+        <SemesterStatus s={s} />
+      </div>
+      <div className="semesterDue">
+        <dl>
           <div>
-            <dt>Payable</dt>
-            <dd>{usd.format(s.payable)}</dd>
-          </div>
-          <div>
-            <dt>Paid</dt>
-            <dd className={s.paid ? "credited" : undefined}>
-              {usd.format(s.paid)}
+            <dt>{s.remaining > 0 ? "Left to pay" : "Paid"}</dt>
+            <dd>
+              <strong>{money(s.remaining || s.paid)}</strong>
             </dd>
           </div>
           <div>
-            <dt>Remaining</dt>
-            <dd className={paid ? undefined : "outstanding"}>
-              {usd.format(s.remaining)}
+            <dt>Due date</dt>
+            <dd>
+              <time dateTime={s.deadline}>{date(s.deadline)}</time>
             </dd>
           </div>
         </dl>
-        <dl className="termLines">
+        {s.remaining > 0 && (
+          <div className="semesterActions">
+            <Button
+              variant="ghost"
+              className="soft"
+              aria-label={`Download demand note for semester ${s.number}`}
+              onClick={() => download([s])}
+            >
+              <FileText data-icon="inline-start" />
+              Demand note
+            </Button>
+            <Button className="solid" onClick={() => start(s)}>
+              Pay {money(s.remaining)}
+            </Button>
+          </div>
+        )}
+      </div>
+      <details open={expanded}>
+        <summary>
+          <ReceiptText aria-hidden="true" />
+          Fee breakdown
+          <ChevronDown aria-hidden="true" />
+        </summary>
+        <dl className="lines">
           <div>
             <dt>Tuition fees</dt>
-            <dd>{usd.format(s.tuition)}</dd>
+            <dd>{money(s.tuition)}</dd>
           </div>
           <div>
             <dt>Extra credit</dt>
-            <dd>{usd.format(s.extraCredit)}</dd>
+            <dd>{money(s.extraCredit)}</dd>
           </div>
           <div>
-            <dt>Scholarship discount</dt>
-            <dd>{usd.format(-s.scholarship || 0)}</dd>
+            <dt>Scholarship</dt>
+            <dd>{deduction(s.scholarship)}</dd>
+          </div>
+          <div className="subtotal">
+            <dt>Payable</dt>
+            <dd>{money(s.payable)}</dd>
+          </div>
+          <div>
+            <dt>Paid</dt>
+            <dd>{deduction(s.paid)}</dd>
+          </div>
+          <div className="subtotal">
+            <dt>Remaining</dt>
+            <dd>{money(s.remaining)}</dd>
           </div>
         </dl>
-      </CardContent>
-      {!paid && (
-        <CardFooter>
-          <Button
-            variant="outline"
-            className="bordered"
-            onClick={() => download([s])}
-          >
-            <FileText data-icon="inline-start" />
-            Demand note
-          </Button>
-          <Button className="primary" onClick={() => start(s)}>
-            Pay {money(s.remaining)}
-          </Button>
-        </CardFooter>
-      )}
-    </Card>
+      </details>
+    </article>
   );
 }
 
@@ -200,24 +170,26 @@ export default function Fees({
   filter,
   setFilter,
 }: FeesProps) {
-  const balance = total(rows, "remaining");
   const visible = rows.filter(
     (s) =>
       filter === "All semesters" ||
       (filter === "Paid" ? s.remaining === 0 : s.remaining > 0),
   );
+  const nextDue = rows.find((s) => s.remaining > 0);
   const first = firstSemester(year);
   return (
     <>
-      <YearPicker
-        year={year}
-        changeYear={(value) => {
+      <YearStrip
+        value={year}
+        options={courseYears}
+        onChange={(value) => {
+          if (value === null) return;
           setFilter("All semesters");
           changeYear(value);
         }}
       />
       {rows.length === 0 ? (
-        <Empty className="panel feeEmpty">
+        <Empty className="sheet feeEmpty">
           <EmptyHeader>
             <EmptyMedia>
               <CalendarDays />
@@ -230,47 +202,29 @@ export default function Fees({
             </EmptyDescription>
           </EmptyHeader>
           <Button
-            variant="outline"
-            className="bordered"
+            variant="ghost"
+            className="soft"
             onClick={() => changeYear(years[0])}
           >
             Back to {period(years[0])}
           </Button>
         </Empty>
       ) : (
-        <>
-          <Card
-            className="panel yearBalance"
-            aria-label={"Fees for " + period(year)}
-          >
-            <CardContent>
-              <dl>
-                <div>
-                  <dt>Paid this year</dt>
-                  <dd className="credited">{money(total(rows, "paid"))}</dd>
-                </div>
-                <div>
-                  <dt>Remaining</dt>
-                  <dd>{money(balance)}</dd>
-                </div>
-              </dl>
-            </CardContent>
-            {balance ? (
-              <Button className="primary" onClick={payYear}>
-                Pay in full
-              </Button>
-            ) : (
-              <Badge className="status green">All paid</Badge>
-            )}
-          </Card>
+        <div className="split" key={year}>
+          <YearBill year={year} rows={rows} payYear={payYear} />
           {visible.length ? (
-            <div className="termGrid">
+            <div className="semesterList">
               {visible.map((s) => (
-                <SemesterCard key={s.number} s={s} start={start} />
+                <SemesterCard
+                  key={s.number}
+                  s={s}
+                  expanded={s === nextDue}
+                  start={start}
+                />
               ))}
             </div>
           ) : (
-            <Empty className="panel feeEmpty">
+            <Empty className="sheet feeEmpty">
               <EmptyHeader>
                 <EmptyMedia>
                   <Wallet />
@@ -282,15 +236,15 @@ export default function Fees({
                 </EmptyTitle>
               </EmptyHeader>
               <Button
-                variant="outline"
-                className="bordered"
+                variant="ghost"
+                className="soft"
                 onClick={() => setFilter("All semesters")}
               >
                 Show all semesters
               </Button>
             </Empty>
           )}
-        </>
+        </div>
       )}
     </>
   );
