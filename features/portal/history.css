@@ -1,0 +1,89 @@
+.paymentYears {
+  display: grid;
+  gap: 24px;
+}
+.paymentYear {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-inline: 4px;
+  color: var(--text-soft);
+}
+.ui .paymentYear h2 {
+  color: var(--text);
+}
+.payments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.payments li {
+  display: flex;
+  align-items: center;
+}
+.payments li + li {
+  border-top: 1px solid var(--rule);
+}
+.payments li:hover {
+  background: #f5f7fa;
+}
+/* The row opens the receipt; the button beside it downloads straight away. */
+.payments li > button:first-child {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 12px 16px 12px 24px;
+  border-radius: 19px;
+  text-align: left;
+  cursor: pointer;
+}
+.payments li > button:first-child:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -3px;
+}
+.paymentText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.ui .paymentText b {
+  font-size: 15px;
+  font-weight: 500;
+}
+.payments .reference {
+  margin-right: 20px;
+}
+.payments .sum {
+  font-size: 16px;
+}
+.payments li > button:first-child > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-soft);
+}
+.payments .receipt {
+  flex: none;
+  margin-right: 20px;
+}
+.ui .noPayments {
+  padding: 24px;
+}
+/* Phones: the whole row is one target, and the receipt it opens has the download. */
+@media (max-width: 600px) {
+  .payments .receipt,
+  .payments .reference {
+    display: none;
+  }
+  .payments li > button:first-child {
+    gap: 12px;
+    padding: 12px 14px 12px 16px;
+  }
+  .payments li > button:first-child > svg {
+    margin-left: -4px;
+  }
+}

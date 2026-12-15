@@ -1,0 +1,523 @@
+/* Shared by every signed-in page.
+Type: two families with separate jobs.
+   Poppins (--font-title) is for what students look for: names, titles, amounts, actions.
+     600: 48 due, 32 year, 28 name, 20 summary, 18 section, 16 row amount. 500: 15 row title.
+   Source Sans (--font-ui) explains: 400 at 14-16 in --text-soft; 600 only in pills and tags.
+   Corners: 20 cards, 12 selects and icon tiles, round buttons and pills. One shadow for every card. */
+body .portalOptions {
+  min-width: 190px;
+  padding: 6px;
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 16px 36px -12px #1d202447;
+}
+body .portalOptions [data-slot="select-label"] {
+  font-size: 14px;
+  color: var(--text-soft);
+}
+body .portalOptions [data-slot="select-item"] {
+  min-height: 44px;
+  font-size: 16px;
+  border-radius: 8px;
+}
+body .portalOptions [data-highlighted] {
+  color: var(--navy);
+  background: #23366b0f;
+}
+body .portalOptions [data-state="checked"] {
+  color: var(--navy);
+  font-weight: 600;
+  background: #23366b17;
+}
+main.ui {
+  font: 400 16px/1.5 var(--font-ui);
+  color: var(--text);
+  gap: 24px;
+  padding-top: 36px;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* :where keeps this low, so card captions can opt back into the text face. */
+.ui :where(h1, h2, strong, .name, .term b, .paymentList b, .summary dd, .feeTable tfoot th, .feeTable td[data-label="Remaining"], .pay, .more, .solid, .soft) {
+  font-family: var(--font-title);
+}
+.ui :is(h1, h2) {
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+.ui h1 {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ui h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ui :is(b, strong) {
+  font-weight: 600;
+}
+.ui :is(p, small, dt) {
+  color: var(--text-soft);
+  font-weight: 400;
+  margin: 0;
+}
+.ui :is(small, dt) {
+  font-size: 14px;
+}
+.ui :is(dl, dd) {
+  margin: 0;
+}
+.ui .sheet {
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid #1d20240f;
+  border-radius: 20px;
+  box-shadow:
+    0 1px 2px #1d202414,
+    0 16px 32px -24px #1d20243d;
+}
+:is(.ui, .bar) .portalSelect {
+  height: 44px;
+  padding: 0 12px;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+  background: #fff;
+  border: 1px solid #23366b1a;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px #1d202414;
+}
+:is(.ui, .bar) .portalSelect svg {
+  width: 18px;
+  height: 18px;
+  color: var(--navy);
+}
+:is(.ui, .bar) .portalSelect:is(:hover, [data-state="open"]) {
+  background: #f1f4f9;
+}
+.tag {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  color: var(--navy);
+  background: #23366b12;
+}
+.tag svg {
+  width: 20px;
+  height: 20px;
+}
+.ui :is(.term, .paymentList div) b {
+  font-size: 15px;
+  font-weight: 500;
+}
+.term {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.summary {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 22px 24px;
+}
+.ui .summary h2 {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-soft);
+}
+.payable {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.payable strong {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.3;
+  color: var(--text);
+}
+.paidBar {
+  height: 10px;
+  margin: 8px 0 16px;
+  border-radius: 5px;
+  background: #23366b1f;
+  overflow: hidden;
+}
+.paidBar span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #1f6b4a, #38a173);
+}
+.summary dl {
+  display: flex;
+  justify-content: space-between;
+}
+.summary dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Keys for the bar above. */
+.summary dt::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: #23366b33;
+}
+.summary dt.isPaid::before {
+  background: #2a8560;
+}
+.summary dd {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.sectionHead h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sectionHead h2 svg {
+  width: 20px;
+  height: 20px;
+  color: var(--navy);
+}
+.ui .more {
+  height: 40px;
+  padding: 0 10px 0 16px;
+  gap: 4px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--navy);
+  background: #23366b12;
+}
+.ui .more:hover {
+  color: var(--navy);
+  background: #23366b21;
+}
+.ui .status {
+  display: inline-flex;
+  padding: 3px 12px 3px 8px;
+  gap: 6px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: none;
+  color: var(--text-soft);
+  background: #4a515d1a;
+}
+.ui .status::before {
+  content: none;
+}
+.ui .status svg {
+  width: 15px;
+  height: 15px;
+}
+.ui .status.green {
+  color: #185a3d;
+  background: #1f6b4a1f;
+}
+.ui .status.orange {
+  color: #754500;
+  background: #b86f001f;
+}
+.ui .status.red {
+  color: #9c1b23;
+  background: #b4232b1f;
+}
+.paymentList {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.paymentList li {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 40px minmax(0, 1fr) auto 40px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px 12px 24px;
+}
+.paymentList li + li {
+  border-top: 1px solid #23366b14;
+}
+.ui .receipt {
+  width: 40px;
+  height: 40px;
+  color: var(--navy);
+  background: #23366b0d;
+  border-radius: 12px;
+}
+.ui .receipt:hover {
+  color: var(--navy);
+  background: #23366b21;
+}
+.paymentList .sum {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Actions: solid for the one thing to do, soft for everything beside it. */
+.ui :is(.solid, .soft) {
+  min-height: 48px;
+  padding: 0 20px;
+  gap: 8px;
+  border: 1.5px solid #23366b38;
+  border-radius: 26px;
+  box-shadow: none;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--navy);
+  background: #fff;
+}
+.ui .soft:hover {
+  color: var(--navy);
+  background: #23366b0d;
+  border-color: #23366b66;
+}
+.ui .solid {
+  font-weight: 600;
+  color: #fff;
+  background: var(--navy);
+  border-color: transparent;
+  background-clip: border-box;
+}
+.ui .solid:hover {
+  color: #fff;
+  background: var(--navy-deep);
+}
+.ui :is(.solid, .soft, .more, .receipt):focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+.ui .textLink {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--navy);
+}
+.ui .textLink:hover {
+  background: none;
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+/* A statement: what was charged, what came off, what is left. */
+.lines {
+  display: grid;
+  gap: 10px;
+}
+.lines > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ui .lines dt {
+  font-size: 16px;
+}
+.lines dd {
+  text-align: right;
+}
+
+/* The bill: one amount that matters, then what explains it. */
+.bill {
+  position: relative;
+  padding: 20px 20px 22px;
+}
+.ui .bill h2 {
+  margin: 0;
+  font: 400 16px/1.5 var(--font-ui);
+  letter-spacing: 0;
+  color: var(--text-soft);
+}
+.bill > strong {
+  display: block;
+  font-size: 44px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+/* Line drawing in the empty corner beside the amount. */
+.bill > :not(.billArt) {
+  position: relative;
+}
+.billArt {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 156px;
+  height: auto;
+  color: var(--navy);
+  opacity: 0.5;
+}
+.bill .lines {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+
+/* Bill first on phones; beside the list, and staying in view, on wide screens. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+@media (min-width: 900px) {
+  .bill {
+    padding: 24px;
+  }
+  .split {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+  }
+  .split > .bill {
+    position: sticky;
+    top: 96px;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .split > :not(.bill) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+/* The year row reaches the screen edges; pages still must never scroll sideways. */
+html {
+  overflow-x: hidden;
+}
+/* Academic years: one swipeable row that runs to the screen edges on phones. */
+.yearStrip {
+  position: relative;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.yearStrip::-webkit-scrollbar {
+  display: none;
+}
+.yearStrip [data-slot="toggle-group"] {
+  width: max-content;
+  gap: 8px;
+}
+.ui .yearStrip button {
+  flex: none;
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 22px;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--navy);
+  background: #ffffffb3;
+  cursor: pointer;
+}
+.ui .yearStrip button:hover {
+  background: #fff;
+}
+.ui .yearStrip [data-upcoming] {
+  color: var(--text-soft);
+  background: #ffffff66;
+}
+.ui .yearStrip button[data-state="on"] {
+  font-weight: 600;
+  color: #fff;
+  background: var(--navy);
+}
+.yearStrip button:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -4px;
+}
+.yearStrip button[data-state="on"]:focus-visible {
+  outline-color: #fff;
+}
+
+@media (max-width: 790px) {
+  main.ui {
+    gap: 20px;
+    padding-top: 20px;
+  }
+  .summary {
+    padding: 18px 20px;
+  }
+  .yearStrip {
+    margin-inline: calc(50% - 50vw);
+  }
+  .yearStrip [data-slot="toggle-group"] {
+    padding-inline: 16px;
+  }
+  .paymentList li {
+    gap: 8px;
+    padding: 12px;
+  }
+  .paymentList .sum {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .yearStrip button {
+    transition:
+      color 200ms ease,
+      background-color 200ms ease;
+  }
+  .paidBar span {
+    transform-origin: left;
+    animation: fill 800ms var(--ease) 260ms backwards;
+  }
+  .ui :is(.pay, .solid, .soft, .receipt) {
+    transition:
+      transform 160ms var(--ease),
+      background-color 160ms ease;
+  }
+  .ui :is(.pay, .solid, .soft, .receipt):active {
+    transform: scale(0.97);
+    translate: none;
+  }
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (max-width: 370px) {
+  .billArt {
+    right: 8px;
+    width: 124px;
+  }
+}
+/* Very narrow phones: names matter more than their icons. */
+@media (max-width: 350px) {
+  .semesterHead .tag,
+  .payments .tag {
+    display: none;
+  }
+  .billArt {
+    width: 104px;
+  }
+}

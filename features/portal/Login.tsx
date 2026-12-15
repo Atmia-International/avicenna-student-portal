@@ -21,7 +21,7 @@ import {
 export function Brand() {
   return (
     <div className="brand">
-      <img src="/branding/avicenna-mark.png" alt="" />
+      <img src="/branding/avicenna-mark-transparent.png" alt="" />
       <div>
         AVICENNA<small>Batumi Medical University</small>
       </div>

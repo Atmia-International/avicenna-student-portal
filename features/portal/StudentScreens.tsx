@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  BookOpen,
   ArrowLeft,
   CalendarDays,
   CheckCircle2,
@@ -17,7 +18,6 @@ import {
   ReceiptText,
   Wallet,
 } from "lucide-react";
-import { Field, FieldLabel } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -34,6 +34,7 @@ import {
   years,
   period,
   money,
+  deduction,
   date,
   today,
   total,
@@ -60,7 +61,7 @@ export function Screen({
     window.scrollTo(0, 0);
   }, [title]);
   return (
-    <main className="studentScreen">
+    <main className="ui studentScreen">
       <div className="screenHeading">
         <Button variant="outline" size="icon" aria-label="Back" onClick={back}>
           <ArrowLeft />
@@ -81,9 +82,9 @@ function StudentIdentity() {
         <AvatarFallback>AS</AvatarFallback>
       </Avatar>
       <div>
-        <b>{student.name}</b>
+        <b className="name">{student.name}</b>
         <small>
-          {student.id} · {student.program}
+          {student.id}, {student.program}
         </small>
       </div>
     </div>
@@ -109,87 +110,90 @@ export function Review({
   const [pending, setPending] = useState(false);
   if (!selected.length)
     return (
-      <Card className="panel screenCard">
-        <CardTitle>No payment due</CardTitle>
-        <CardDescription>This balance has already been paid.</CardDescription>
-      </Card>
+      <section className="sheet screenCard">
+        <h2>No payment due</h2>
+        <p>This balance has already been paid.</p>
+      </section>
     );
   const payable = total(selected, "remaining");
   const scholarship = total(selected, "scholarship");
   const paid = total(selected, "paid");
   return (
     <>
-      <div className="reviewBody">
-        <Card className="panel screenCard reviewCard">
-          <CardHeader>
-            <StudentIdentity />
-          </CardHeader>
-          <CardContent>
-            <div className="reviewLine">
-              <h2>Tuition fees</h2>
-              <span>{period(year)}</span>
-            </div>
-            {options.length > 1 && (
-              <PortalSelect
-                label="Payment selection"
-                icon={CalendarDays}
-                disabled={pending}
-                value={String(choice)}
-                onValueChange={(v) => select(Number(v))}
-                options={[
-                  ...options.map((s) => ({
-                    value: String(s.number),
-                    label: `Semester ${s.number} · ${s.term}`,
-                  })),
-                  { value: "0", label: "Full year · All fees due" },
-                ]}
-              />
+      <div className="reviewBody review">
+        <section className="sheet bill" aria-labelledby="review-total">
+          <h2 id="review-total">Total to pay</h2>
+          <strong aria-live="polite">{money(payable)}</strong>
+          <p>
+            {selected.length > 1
+              ? `All fees due for ${period(year)}`
+              : `Semester ${selected[0].number}, due ${date(selected[0].deadline)}`}
+          </p>
+          <dl className="lines">
+            {selected.map((s) => (
+              <div key={s.number}>
+                <dt>
+                  Semester {s.number} tuition
+                  {selected.length > 1 && <small>Due {date(s.deadline)}</small>}
+                </dt>
+                <dd>{money(s.tuition + s.extraCredit)}</dd>
+              </div>
+            ))}
+            {!!scholarship && (
+              <div>
+                <dt>Scholarship</dt>
+                <dd>{deduction(scholarship)}</dd>
+              </div>
             )}
-            <Field className="paymentMethod">
-              <FieldLabel htmlFor="payment-method">Payment method</FieldLabel>
-              <PortalSelect
-                id="payment-method"
-                label="Payment method"
-                icon={method === "online" ? CreditCard : Landmark}
-                value={method}
-                onValueChange={setMethod}
-                disabled={pending}
-                options={methods}
-              />
-            </Field>
-            <dl className="screenLines">
-              {selected.map((s) => (
-                <div key={s.number}>
-                  <dt>
-                    {selected.length === 1 && options.length > 1
-                      ? "Tuition before deductions"
-                      : "Semester " + s.number}
-                    <small>Due {date(s.deadline)}</small>
-                  </dt>
-                  <dd>{money(s.tuition + s.extraCredit)}</dd>
-                </div>
-              ))}
-              {!!scholarship && (
-                <div>
-                  <dt>Scholarship</dt>
-                  <dd className="credit">−{money(scholarship)}</dd>
-                </div>
-              )}
-              {!!paid && (
-                <div>
-                  <dt>Already paid</dt>
-                  <dd>−{money(paid)}</dd>
-                </div>
-              )}
-            </dl>
-          </CardContent>
-          <CardFooter>
-            <span>
-              Total to pay <small>USD</small>
-            </span>
-            <strong>{money(payable)}</strong>
-          </CardFooter>
-        </Card>
+            {!!paid && (
+              <div>
+                <dt>Already paid</dt>
+                <dd>{deduction(paid)}</dd>
+              </div>
+            )}
+          </dl>
+        </section>
+        <section className="sheet choices" aria-label="Payment details">
+          <StudentIdentity />
+          {options.length > 1 ? (
+            <PortalSelect
+              row
+              label="What to pay"
+              icon={BookOpen}
+              disabled={pending}
+              value={String(choice)}
+              onValueChange={(v) => select(Number(v))}
+              options={[
+                ...options.map((s) => ({
+                  value: String(s.number),
+                  label: `Semester ${s.number}, ${s.term}`,
+                })),
+                { value: "0", label: "Full year, all fees due" },
+              ]}
+            />
+          ) : (
+            <div className="choiceRow">
+              <span className="tag">
+                <BookOpen />
+              </span>
+              <span className="choiceText">
+                <small>What to pay</small>
+                <span>
+                  Semester {selected[0].number}, {selected[0].term}
+                </span>
+              </span>
+            </div>
+          )}
+          <PortalSelect
+            row
+            label="Payment method"
+            icon={method === "online" ? CreditCard : Landmark}
+            value={method}
+            onValueChange={setMethod}
+            disabled={pending}
+            options={methods}
+          />
+        </section>
       </div>
       <PaymentFooter
         key={selected.map((s) => s.number).join("-")}
@@ -204,8 +208,8 @@ export function Review({
 }
 
 const methods = [
-  { value: "online", label: "CCAvenue · Pay online" },
-  { value: "swift", label: "SWIFT · Bank transfer" },
+  { value: "online", label: "CCAvenue, pay online" },
+  { value: "swift", label: "SWIFT bank transfer" },
 ];
 
 function ActionFooter({ children }: { children: ReactNode }) {
@@ -244,12 +248,9 @@ function PaymentFooter({
   return (
     <ActionFooter>
       {method === "online" ? (
-        <>
-          <Button className="primary" onClick={confirm}>
-            Confirm payment · {money(total(selected, "remaining"))}
-            <ChevronRight data-icon="inline-end" />
-          </Button>
-        </>
+        <Button className="solid" onClick={confirm}>
+          Confirm and pay {money(total(selected, "remaining"))}
+        </Button>
       ) : (
         <>
           <p role="status">
@@ -259,7 +260,7 @@ function PaymentFooter({
                 ? "Demand note generated. Balance due until verification."
                 : "Sample demand note only. No transfer will be initiated."}
           </p>
-          <Button className="primary" disabled={pending} onClick={generate}>
+          <Button className="solid" disabled={pending} onClick={generate}>
             <Download data-icon="inline-start" />
             {pending
               ? "Preparing PDF…"
@@ -322,20 +323,20 @@ export function PaymentResult(props: PaymentResultProps) {
   return (
     <>
       <div className="reviewBody">
-        <Card className="panel screenCard paymentResult" data-failed={!!failure}>
+        <Card className="sheet screenCard paymentResult" data-failed={!!failure}>
           <CardHeader>
             <CardTitle role="heading" aria-level={2}>
               <StatusIcon aria-hidden="true" />
               {failure ? "Amount still due" : "Payment successful"}
             </CardTitle>
             <div className="resultAmount">
-              <strong>{money(amount(payment))}</strong> USD
+              <strong>{money(amount(payment))}</strong>
             </div>
             <CardDescription role="status">{message}</CardDescription>
           </CardHeader>
           <CardContent>
             <StudentIdentity />
-            <dl className="screenLines">
+            <dl className="lines">
               <div>
                 <dt><GraduationCap />Tuition</dt>
                 <dd>{semesters(payment)}</dd>
@@ -374,21 +375,21 @@ export function PaymentResult(props: PaymentResultProps) {
         {downloadError && <p role="alert">Couldn’t download the receipt. Please try again.</p>}
         {props.failure ? (
           <>
-            <Button className="primary" onClick={props.retry}>
+            <Button className="solid" onClick={props.retry}>
               <RotateCcw data-icon="inline-start" />
               Try again
             </Button>
-            <Button className="link" variant="link" onClick={props.fees}>
+            <Button className="textLink" variant="link" onClick={props.fees}>
               Back to fees
             </Button>
           </>
         ) : (
           <>
-            <Button className="primary" disabled={preparing} onClick={saveReceipt}>
+            <Button className="solid" disabled={preparing} onClick={saveReceipt}>
               <Download data-icon="inline-start" />
               {preparing ? "Preparing receipt…" : "Download receipt"}
             </Button>
-            <Button className="link" variant="link" onClick={props.history}>
+            <Button className="textLink" variant="link" onClick={props.history}>
               View payment history
             </Button>
           </>
@@ -411,15 +412,15 @@ export function Notifications({
     <>
       <section>
         <h2>Payment reminders</h2>
-        <Card className="panel noticeList">
+        <Card className="sheet noticeList">
           {alerts.length ? (
             alerts.map((s) => (
               <Button variant="ghost" key={s.number} onClick={() => start(s)}>
-                <span className="tile">
+                <span className="tag">
                   <CalendarDays />
                 </span>
                 <span>
-                  Semester {s.number} · {money(s.remaining)}
+                  <b>Semester {s.number}, {money(s.remaining)}</b>
                   <small>
                     {today() > s.deadline ? "Overdue since" : "Due"}{" "}
                     {date(s.deadline)}
@@ -438,7 +439,7 @@ export function Notifications({
       </section>
       <section>
         <h2>Recent payments</h2>
-        <Card className="panel noticeList">
+        <Card className="sheet noticeList">
           {ledger.slice(0, 3).map((p) => (
             <Button
               variant="ghost"
@@ -446,13 +447,13 @@ export function Notifications({
               aria-label={"Download receipt " + p.id}
               onClick={() => download(p)}
             >
-              <span className="tile">
+              <span className="tag">
                 <ReceiptText />
               </span>
               <span>
-                {money(amount(p))} received
+                <b>{money(amount(p))} received</b>
                 <small>
-                  {semesters(p)} · {date(p.date)}
+                  {semesters(p)}, {date(p.date)}
                 </small>
               </span>
               <Download data-icon="inline-end" />
@@ -474,7 +475,7 @@ export function Profile({
   const current = years[0];
   return (
     <>
-      <Card className="panel screenCard">
+      <Card className="sheet screenCard">
         <CardHeader>
           <StudentIdentity />
         </CardHeader>
@@ -483,7 +484,7 @@ export function Profile({
             <GraduationCap />
             Academic details
           </h2>
-          <dl className="screenLines">
+          <dl className="lines">
             <div>
               <dt>Academic year</dt>
               <dd>{period(current)}</dd>
@@ -501,7 +502,7 @@ export function Profile({
           </dl>
         </CardContent>
       </Card>
-      <Card className="panel noticeList">
+      <Card className="sheet noticeList">
         <Button variant="ghost" onClick={() => go("Fees")}>
           <Wallet data-icon="inline-start" />
           Semester fees
@@ -513,7 +514,7 @@ export function Profile({
           <ChevronRight data-icon="inline-end" />
         </Button>
       </Card>
-      <Button variant="outline" className="bordered signOut" onClick={logout}>
+      <Button variant="ghost" className="soft signOut" onClick={logout}>
         <LogOut data-icon="inline-start" />
         Sign out
       </Button>
