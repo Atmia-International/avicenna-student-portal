@@ -205,7 +205,7 @@ function SemesterCard({
               onClick={() => download([s])}
             >
               <FileText data-icon="inline-start" />
-              Generate demand
+              Demand note
             </Button>
             <Button className="primary" onClick={() => start(s)}>
               Pay {money(s.remaining)}
