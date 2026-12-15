@@ -15,10 +15,10 @@ export const metadata: Metadata = {
   description: "View tuition, payment deadlines, demand notes and receipts.",
 };
 
-// Matches --sky-top so the browser status bar continues the page gradient.
+// Colors the status bar in Chrome and older Safari. Keep equal to --sky-top, which Safari 26 uses.
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#cdd7ea",
+  themeColor: "#d3e2fd",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

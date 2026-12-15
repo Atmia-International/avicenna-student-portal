@@ -2,7 +2,7 @@
 Type: two families with separate jobs.
    Poppins (--font-title) is for what students look for: names, titles, amounts, actions.
      600: 48 due, 32 year, 28 name, 20 summary, 18 section, 16 row amount. 500: 15 row title.
-   Source Sans (--font-ui) explains: 400 at 14-16 in --text-soft; 600 only in pills and tags.
+   Source Sans (--font-ui) explains: 450 at 14-16 in --text-soft; 600 only in pills and tags.
    Corners: 20 cards, 12 selects and icon tiles, round buttons and pills. One shadow for every card. */
 body .portalOptions {
   min-width: 190px;
@@ -32,7 +32,7 @@ body .portalOptions [data-state="checked"] {
   background: #23366b17;
 }
 main.ui {
-  font: 400 16px/1.5 var(--font-ui);
+  font: 450 16px/1.5 var(--font-ui);
   color: var(--text);
   gap: 24px;
   padding-top: 36px;
@@ -62,7 +62,7 @@ main.ui {
 }
 .ui :is(p, small, dt) {
   color: var(--text-soft);
-  font-weight: 400;
+  font-weight: 450;
   margin: 0;
 }
 .ui :is(small, dt) {
@@ -73,12 +73,14 @@ main.ui {
 }
 .ui .sheet {
   overflow: hidden;
-  background: var(--panel);
-  border: 1px solid #1d20240f;
+  /* Slightly clear toward the foot, with a bright rim, so cards pick up the page light. */
+  background: linear-gradient(#fff 30%, #ffffffb8);
+  border: 1px solid #fff;
   border-radius: 20px;
   box-shadow:
-    0 1px 2px #1d202414,
-    0 16px 32px -24px #1d20243d;
+    0 0 0 1px #23366b12,
+    0 1px 2px #1a295212,
+    0 18px 32px -22px #1a295247;
 }
 :is(.ui, .bar) .portalSelect {
   height: 44px;
@@ -132,7 +134,7 @@ main.ui {
 .ui .summary h2 {
   font-family: var(--font-ui);
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 450;
   letter-spacing: 0;
   color: var(--text-soft);
 }
@@ -353,7 +355,7 @@ main.ui {
 }
 .ui .bill h2 {
   margin: 0;
-  font: 400 16px/1.5 var(--font-ui);
+  font: 450 16px/1.5 var(--font-ui);
   letter-spacing: 0;
   color: var(--text-soft);
 }
@@ -433,22 +435,24 @@ html {
   border: 0;
   border-radius: 22px;
   font-size: 16px;
-  font-weight: 400;
+  font-weight: 450;
   color: var(--navy);
-  background: #ffffffb3;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #23366b1a;
   cursor: pointer;
 }
 .ui .yearStrip button:hover {
-  background: #fff;
+  background: #23366b0d;
 }
 .ui .yearStrip [data-upcoming] {
   color: var(--text-soft);
-  background: #ffffff66;
+  background: none;
 }
 .ui .yearStrip button[data-state="on"] {
   font-weight: 600;
   color: #fff;
   background: var(--navy);
+  box-shadow: none;
 }
 .yearStrip button:focus-visible {
   outline: 2px solid var(--navy);
