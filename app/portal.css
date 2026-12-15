@@ -163,7 +163,7 @@ nav button {
 nav button:hover,
 .link:hover {
   background: none;
-  color: #594dc9;
+  color: #445e99;
 }
 nav [aria-current] {
   color: var(--brand);
@@ -360,7 +360,7 @@ p span {
 }
 .balance button:hover,
 .primary:hover {
-  background: #27216e;
+  background: #273a64;
   color: white;
 }
 .summary {
@@ -1255,7 +1255,7 @@ main.login {
 }
 .login [data-active="true"] {
   border-color: var(--brand);
-  box-shadow: 0 0 0 3px #362e911a;
+  box-shadow: 0 0 0 3px #334a7d1a;
 }
 .login #codeHint b {
   color: var(--brand);
