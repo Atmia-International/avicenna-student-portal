@@ -1004,8 +1004,8 @@ h1 {
 .portalOptions {
   font-family: "Inter Variable", sans-serif;
 }
-:is(.portalPage, .reviewBody) [data-slot="card"] {
-  background: linear-gradient(125deg, #ffffffed, #ffffffa8);
+:is(.portalPage, .reviewBody, .studentScreen) [data-slot="card"] {
+  background: linear-gradient(125deg, #ffffffeb, #ffffffa6);
   border: 1px solid #ffffffeb;
   box-shadow: 0 6px 22px #243c730a, 0 1px 3px #243c730d;
   backdrop-filter: blur(16px);
@@ -1019,7 +1019,7 @@ h1 {
   color: #223365;
   font-weight: 730;
 }
-:is(.portalPage, .bar, .reviewBody) .portalSelect,
+:is(.portalPage, .bar, .reviewBody, .studentScreen) .portalSelect,
 .feesPage :is(.primary, .bordered),
 .portalPage :is(.balance button, .heading .link, .transaction .bordered) {
   min-height: 40px;
@@ -1027,12 +1027,12 @@ h1 {
   border-radius: 12px;
   font-size: 13px;
 }
-:is(.portalPage, .bar, .reviewBody) .portalSelect {
+:is(.portalPage, .bar, .reviewBody, .studentScreen) .portalSelect {
   padding: 0 12px;
   gap: 8px;
-  background: #ffffffbf;
-  border: 1px solid white;
-  box-shadow: 0 2px 6px #243c730d;
+  background: #f1f5fc;
+  border: 1px solid #dce4f2;
+  box-shadow: inset 0 1px 2px #243c7308;
 }
 :is(.portalPage, .bar, .reviewBody) .portalSelect svg:first-child {
   color: var(--brand);
